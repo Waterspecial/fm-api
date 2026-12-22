@@ -63,6 +63,13 @@ export const fplFixtureSchema = z.object({
 
 export type FplFixture = z.infer<typeof fplFixtureSchema>;
 
+// /api/entry/{id}/. FPL also sends the manager's real name and region:
+// they're left out here on purpose, and must never be stored or logged.
+export const fplEntrySchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+});
+
 // Whole responses: what each FPL endpoint returns.
 
 // /api/bootstrap-static/

@@ -12,6 +12,7 @@ model User {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   refreshTokens RefreshToken[]
+  fplLink       FplLink?
 
   @@map("users")
 }
@@ -27,4 +28,31 @@ model RefreshToken {
 
   @@index([userId])
   @@map("refresh_tokens")
+}
+
+enum FplLinkStatus {
+  pending
+  checking
+  verified
+  failed
+}
+
+/// A user's claim on an FPL entry. The API writes it; the worker writes only the verification result.
+/// The migration adds a partial unique index on fpl_entry_id WHERE status = 'verified'. Keep it.
+model FplLink {
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @unique @map("user_id") @db.Uuid
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fplEntryId    Int           @map("fpl_entry_id")
+  verifyCode    String        @map("verify_code")
+  codeExpiresAt DateTime      @map("code_expires_at")
+  status        FplLinkStatus @default(pending)
+  failureReason String?       @map("failure_reason")
+  /// When the last check was queued.
+  checkedAt     DateTime?     @map("checked_at")
+  verifiedAt    DateTime?     @map("verified_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  @@map("fpl_links")
 }

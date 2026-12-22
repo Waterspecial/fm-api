@@ -2,7 +2,7 @@ import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
 import { FplSyncService } from '../modules/fpl/fpl-sync.service.js';
-import { FPL_QUEUE, FPL_SYNC_JOB } from './queues.js';
+import { FPL_QUEUE, FPL_SYNC_JOB } from '../common/queues.js';
 
 @Processor(FPL_QUEUE, { concurrency: 1 })
 export class FplSyncProcessor extends WorkerHost {

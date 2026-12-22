@@ -10,7 +10,7 @@ const RETRY_DELAYS_MS = [1_000, 2_000];
 
 // Worth trying again: network errors, timeouts, 429 (too many requests)
 // and 5xx (FPL's side). Not other 4xx: a 404 won't fix itself.
-function isRetryable(error: unknown): boolean {
+export function isRetryable(error: unknown): boolean {
   if (error instanceof FplHttpError) {
     return error.status === 429 || error.status >= 500;
   }
@@ -48,6 +48,11 @@ export class FplClient {
 
   getFixtures(): Promise<unknown> {
     return this.get('fixtures/');
+  }
+
+  /** A manager's team. 404 (FplHttpError) if the id doesn't exist. */
+  getEntry(entryId: number): Promise<unknown> {
+    return this.get(`entry/${entryId}/`);
   }
 
   // Tries once, then once more after each delay in RETRY_DELAYS_MS.

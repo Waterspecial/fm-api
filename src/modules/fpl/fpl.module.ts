@@ -5,12 +5,12 @@ import { FplSyncService } from './fpl-sync.service.js';
 import { FplClient } from './fpl.client.js';
 
 /**
- * Everything that talks to FPL. Loaded by the sync script and, later, the
+ * Everything that talks to FPL. Loaded by the sync script and the
  * worker. Never import it into AppModule: the API must not call FPL.
  */
 @Module({
   imports: [ConfigModule, PrismaModule],
   providers: [FplClient, FplSyncService],
-  exports: [FplSyncService],
+  exports: [FplClient, FplSyncService],
 })
 export class FplModule {}
