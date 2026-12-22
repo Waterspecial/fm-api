@@ -126,6 +126,7 @@ describe('Squad (e2e)', () => {
   const picks = async () => ({
     active_chip: null,
     entry_history: {
+      event: 1,
       points: 50,
       bank: 5,
       value: 1000,

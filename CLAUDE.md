@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-The NestJS scaffold is in place. Feature modules so far: `fpl` (FPL client, snapshots, sync), `fpl-link` (link and verify an FPL ID: `POST /fpl-link`, `POST /fpl-link/verify`, `GET /fpl-link`), `squad` (`GET /me/squad`), `projections` (player search, compare and transfer simulator; expected points, team rating and captain in `GET /me/briefing`, all calculated by the worker, with explanations from the Anthropic API or templates when `ANTHROPIC_API_KEY` is empty) and `wagers` (credits ledger, `GET /wallet`, weekly top-up, head-to-head wagers) and `social` (private groups), `auth` (sign up, log in, refresh, log out, `GET /me`; protect a route with `@UseGuards(AuthGuard)` and read the user with `@CurrentUser()`). The worker (`src/worker.ts`) runs the FPL sync with BullMQ at startup and every 6 hours, and processes the FPL ID checks the API queues, so the API needs Redis too. It also syncs each verified user's squad, on verification and after every FPL sync, and live player points every 5 minutes while matches are on. `docs/FPL Companion PRD and System Design.md` is the source of truth. Read it before starting a feature.
+The NestJS scaffold is in place. Feature modules so far: `fpl` (FPL client, snapshots, sync), `fpl-link` (link and verify an FPL ID: `POST /fpl-link`, `POST /fpl-link/verify`, `GET /fpl-link`), `squad` (`GET /me/squad`), `projections` (player search, compare and transfer simulator; expected points, team rating and captain in `GET /me/briefing`, all calculated by the worker, with explanations from the Anthropic API or templates when `ANTHROPIC_API_KEY` is empty) and `wagers` (credits ledger, `GET /wallet`, weekly top-up, head-to-head wagers, settled by the worker) and `social` (private groups), `auth` (sign up, log in, refresh, log out, `GET /me`; protect a route with `@UseGuards(AuthGuard)` and read the user with `@CurrentUser()`). The worker (`src/worker.ts`) runs the FPL sync with BullMQ at startup and every 6 hours, and processes the FPL ID checks the API queues, so the API needs Redis too. It also syncs each verified user's squad, on verification and after every FPL sync, and live player points every 5 minutes while matches are on. `docs/FPL Companion PRD and System Design.md` is the source of truth. Read it before starting a feature.
 
 The PRD calls the repos `fpl-api` and `fpl-mobile`. On disk they are `fm-api` (this repo: the API and the worker) and `../fm-client` (the Expo app).
 
@@ -91,7 +91,6 @@ Big decisions get a short ADR in `docs/adr/`.
 
 These aren't decided yet. Don't guess: ask, and record the answer as an ADR in `docs/adr/`.
 
-- **Missing tables.** The PRD's data model has nowhere to store idempotency keys, and settlement needs a stored record of manager scores (manager data isn't snapshotted).
 Answered:
 
 - **Wager lifecycle, scoring and ties.** See `docs/adr/0001-wager-rules.md`.

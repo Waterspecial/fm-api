@@ -3,6 +3,7 @@ import { ConfigModule } from '../../config/config.module.js';
 import { PrismaModule } from '../../prisma/prisma.module.js';
 import { FplSyncService } from './fpl-sync.service.js';
 import { LiveSyncService } from './live-sync.service.js';
+import { ScoreService } from './score.service.js';
 import { ManagerSyncService } from './manager-sync.service.js';
 import { FplClient } from './fpl.client.js';
 
@@ -12,7 +13,19 @@ import { FplClient } from './fpl.client.js';
  */
 @Module({
   imports: [ConfigModule, PrismaModule],
-  providers: [FplClient, FplSyncService, LiveSyncService, ManagerSyncService],
-  exports: [FplClient, FplSyncService, LiveSyncService, ManagerSyncService],
+  providers: [
+    FplClient,
+    FplSyncService,
+    LiveSyncService,
+    ManagerSyncService,
+    ScoreService,
+  ],
+  exports: [
+    FplClient,
+    FplSyncService,
+    LiveSyncService,
+    ManagerSyncService,
+    ScoreService,
+  ],
 })
 export class FplModule {}

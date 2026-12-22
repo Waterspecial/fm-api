@@ -27,3 +27,4 @@ export const queuePrefix = (nodeEnv: string) =>
 // Credits and settlement, processed only by the worker.
 export const WAGERS_QUEUE = 'wagers';
 export const TOPUP_JOB = 'top-up';
+export const SETTLE_JOB = 'settle';

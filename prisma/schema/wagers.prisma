@@ -54,6 +54,7 @@ model Wager {
   updatedAt     DateTime        @updatedAt @map("updated_at")
 
   participants WagerParticipant[]
+  settlement   Settlement?
 
   @@index([status, visibility])
   @@index([creatorId])
@@ -89,4 +90,36 @@ model IdempotencyKey {
 
   @@id([userId, key])
   @@map("idempotency_keys")
+}
+
+/// One manager's final gameweek score, with FPL's raw response for disputes.
+model SettlementSnapshot {
+  id            Int      @id @default(autoincrement())
+  fplEntryId    Int      @map("fpl_entry_id")
+  gameweekId    Int      @map("gameweek_id")
+  gameweek      Gameweek @relation(fields: [gameweekId], references: [id], onDelete: Cascade)
+  payload       Json
+  /// Null only if the response failed validation.
+  points        Int?
+  transfersCost Int?     @map("transfers_cost")
+  takenAt       DateTime @default(now()) @map("taken_at")
+
+  @@unique([fplEntryId, gameweekId])
+  @@map("settlement_snapshots")
+}
+
+/// The result of a wager. The primary key on wager_id means it can only happen once.
+model Settlement {
+  wagerId         String   @id @map("wager_id") @db.Uuid
+  wager           Wager    @relation(fields: [wagerId], references: [id], onDelete: Cascade)
+  /// Null for a tie.
+  winnerId        String?  @map("winner_id") @db.Uuid
+  /// Points after transfer hits.
+  creatorScore    Int      @map("creator_score")
+  opponentScore   Int      @map("opponent_score")
+  creatorSnapshotId  Int   @map("creator_snapshot_id")
+  opponentSnapshotId Int   @map("opponent_snapshot_id")
+  settledAt       DateTime @default(now()) @map("settled_at")
+
+  @@map("settlements")
 }

@@ -118,7 +118,12 @@ export class WagersService {
       if (wager.creatorId === userId) {
         throw new ConflictException("You can't accept your own wager");
       }
-      if (wager.status !== 'open' || wager.expiresAt <= new Date()) {
+      const now = new Date();
+      if (
+        wager.status !== 'open' ||
+        wager.expiresAt <= now ||
+        wager.gameweek.deadline <= now
+      ) {
         throw new ConflictException('This wager is no longer open');
       }
       const fplEntryId = await this.verifiedEntry(tx, userId);
@@ -227,7 +232,7 @@ export class WagersService {
     await tx.$queryRaw`SELECT id FROM wagers WHERE id = ${id}::uuid FOR UPDATE`;
     return tx.wager.findUnique({
       where: { id },
-      include: { participants: true },
+      include: { participants: true, gameweek: true },
     });
   }
 

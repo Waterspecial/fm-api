@@ -9,7 +9,7 @@ export async function deleteUsers(prisma: PrismaService, emails: string[]) {
   const ids = users.map((u) => u.id);
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SET LOCAL fm.ledger_cleanup = 'on'`;
-    // Cascades to participants.
+    // Cascades to participants and settlements.
     await tx.wager.deleteMany({ where: { creatorId: { in: ids } } });
     await tx.group.deleteMany({ where: { ownerId: { in: ids } } });
     await tx.ledgerEntry.deleteMany({ where: { userId: { in: ids } } });

@@ -9,6 +9,7 @@ import { FplLinkVerifyProcessor } from './fpl-link-verify.processor.js';
 import { FplSyncProcessor } from './fpl-sync.processor.js';
 import { FplSyncScheduler } from './fpl-sync.scheduler.js';
 import { LedgerService } from '../modules/wagers/ledger.service.js';
+import { SettlementService } from '../modules/wagers/settlement.service.js';
 import { ManagerSyncQueue } from './manager-sync.queue.js';
 import { WagersProcessor } from './wagers.processor.js';
 import { WagersScheduler } from './wagers.scheduler.js';
@@ -59,6 +60,7 @@ import {
     FplSyncScheduler,
     ManagerSyncQueue,
     LedgerService,
+    SettlementService,
     WagersProcessor,
     WagersScheduler,
   ],

@@ -89,6 +89,7 @@ export const fplManagerSchema = fplEntrySchema.extend({
 export const fplPicksSchema = z.object({
   active_chip: z.string().nullable(),
   entry_history: z.object({
+    event: z.number().int(),
     points: z.number().int(),
     bank: z.number().int(),
     value: z.number().int(),
