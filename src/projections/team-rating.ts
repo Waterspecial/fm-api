@@ -27,20 +27,22 @@ const FORMATION: Record<PlayerPosition, [number, number]> = {
   FWD: [1, 3],
 };
 
-const sum = (players: SquadPlayer[]) =>
+type Scorer = Pick<SquadPlayer, 'position' | 'expectedPoints'>;
+
+const sum = (players: Scorer[]) =>
   players.reduce((total, p) => total + p.expectedPoints, 0);
 
-const byPoints = (players: SquadPlayer[]) =>
+const byPoints = <T extends Scorer>(players: T[]) =>
   [...players].sort((a, b) => b.expectedPoints - a.expectedPoints);
 
 /** The highest scoring legal eleven from the squad. */
-export function bestEleven(squad: SquadPlayer[]): SquadPlayer[] {
+export function bestEleven<T extends Scorer>(squad: T[]): T[] {
   const sorted = byPoints(squad);
-  const count = (xi: SquadPlayer[], position: PlayerPosition) =>
+  const count = (xi: T[], position: PlayerPosition) =>
     xi.filter((p) => p.position === position).length;
 
   // The minimum of each position first, then the best of the rest.
-  const xi: SquadPlayer[] = [];
+  const xi: T[] = [];
   for (const [position, [min]] of Object.entries(FORMATION)) {
     xi.push(...sorted.filter((p) => p.position === position).slice(0, min));
   }

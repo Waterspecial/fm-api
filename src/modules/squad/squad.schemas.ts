@@ -14,6 +14,7 @@ const fixture = z
 const pick = z
   .object({
     position: z.int(),
+    playerId: z.int(),
     name: z.string(),
     playerPosition: z.enum(['GKP', 'DEF', 'MID', 'FWD']),
     club: z.string(),

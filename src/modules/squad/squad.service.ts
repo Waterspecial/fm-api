@@ -79,6 +79,7 @@ export class SquadService {
 
     return picks.map((pick) => ({
       position: pick.position,
+      playerId: pick.playerId,
       name: pick.player.webName,
       playerPosition: pick.player.position,
       club: pick.player.team.shortName,

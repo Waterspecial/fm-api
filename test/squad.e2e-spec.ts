@@ -196,6 +196,28 @@ describe('Squad (e2e)', () => {
     expect(JSON.stringify(full.body)).not.toContain('Never');
   });
 
+  it('searches, compares and checks transfers', async () => {
+    const call = (path: string) =>
+      request(app.getHttpServer())
+        .get(path)
+        .set('Authorization', `Bearer ${token}`);
+    const player = await prisma.player.findUniqueOrThrow({
+      where: { code: base },
+    });
+
+    const list = await call('/players?position=MID&limit=2').expect(200);
+    expect(list.body.total).toBeGreaterThan(0);
+    await call('/players?limit=1000').expect(400);
+    await call(`/players/compare?ids=${player.id}`).expect(400);
+    await call(`/players/compare?ids=${player.id},2147483000`).expect(404);
+
+    await request(app.getHttpServer())
+      .post('/simulate/transfer')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ outPlayerId: 'x' })
+      .expect(400);
+  });
+
   it('serves the briefing the worker calculated', async () => {
     const briefing = () =>
       request(app.getHttpServer())
