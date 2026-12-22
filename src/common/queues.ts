@@ -1,0 +1,19 @@
+// Queue and job names, in one place so the module, the processor and the
+// scheduler can't drift apart through a typo.
+export const FPL_QUEUE = 'fpl';
+export const FPL_SYNC_JOB = 'sync';
+
+// Added to by the API, processed by the worker (ADR 0003).
+export const FPL_LINK_QUEUE = 'fpl-link';
+export const VERIFY_LINK_JOB = 'verify-link';
+
+export const VERIFY_LINK_ATTEMPTS = 3;
+
+export interface VerifyLinkData {
+  linkId: string;
+  verifyCode: string;
+}
+
+/** Tests get their own Redis keys, so a running dev worker never takes their jobs. */
+export const queuePrefix = (nodeEnv: string) =>
+  nodeEnv === 'test' ? 'bull-test' : 'bull';
