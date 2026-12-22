@@ -16,3 +16,77 @@ model LedgerEntry {
   @@index([userId])
   @@map("ledger_entries")
 }
+
+/// ADR 0001. settled, cancelled and expired are final.
+enum WagerStatus {
+  open
+  matched
+  live
+  settled
+  cancelled
+  expired
+}
+
+enum WagerVisibility {
+  private
+  public
+}
+
+/// A head-to-head bet on one gameweek's score. Written only by the wagers module.
+model Wager {
+  id            String          @id @default(uuid()) @db.Uuid
+  creatorId     String          @map("creator_id") @db.Uuid
+  creator       User            @relation("CreatedWagers", fields: [creatorId], references: [id], onDelete: Restrict)
+  visibility    WagerVisibility
+  /// Set for private wagers only.
+  groupId       String?         @map("group_id") @db.Uuid
+  group         Group?          @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  /// A private wager may be offered to one member.
+  invitedUserId String?         @map("invited_user_id") @db.Uuid
+  invitedUser   User?           @relation("InvitedWagers", fields: [invitedUserId], references: [id], onDelete: Restrict)
+  gameweekId    Int             @map("gameweek_id")
+  gameweek      Gameweek        @relation(fields: [gameweekId], references: [id])
+  stake         Int
+  status        WagerStatus     @default(open)
+  /// The gameweek deadline: no accepting after it.
+  expiresAt     DateTime        @map("expires_at")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  participants WagerParticipant[]
+
+  @@index([status, visibility])
+  @@index([creatorId])
+  @@index([groupId])
+  @@map("wagers")
+}
+
+model WagerParticipant {
+  wagerId    String   @map("wager_id") @db.Uuid
+  wager      Wager    @relation(fields: [wagerId], references: [id], onDelete: Cascade)
+  userId     String   @map("user_id") @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  /// creator or opponent.
+  side       String
+  /// The verified FPL team at the time of the wager.
+  fplEntryId Int      @map("fpl_entry_id")
+  acceptedAt DateTime @default(now()) @map("accepted_at")
+
+  @@id([wagerId, side])
+  @@unique([wagerId, userId])
+  @@index([userId])
+  @@map("wager_participants")
+}
+
+/// Remembers the answer to a create or accept, so a double tap never stakes twice.
+model IdempotencyKey {
+  userId      String   @map("user_id") @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key         String
+  requestHash String   @map("request_hash")
+  wagerId     String?  @map("wager_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@id([userId, key])
+  @@map("idempotency_keys")
+}

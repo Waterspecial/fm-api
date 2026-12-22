@@ -8,6 +8,7 @@ model Group {
   createdAt  DateTime @default(now()) @map("created_at")
 
   members GroupMember[]
+  wagers  Wager[]
 
   @@map("groups")
 }

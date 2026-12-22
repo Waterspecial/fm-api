@@ -17,6 +17,10 @@ model User {
   ledgerEntries   LedgerEntry[]
   ownedGroups     Group[]
   memberships     GroupMember[]
+  createdWagers   Wager[]            @relation("CreatedWagers")
+  invitedWagers   Wager[]            @relation("InvitedWagers")
+  wagers          WagerParticipant[]
+  idempotencyKeys IdempotencyKey[]
 
   @@map("users")
 }

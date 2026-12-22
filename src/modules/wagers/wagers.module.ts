@@ -1,13 +1,16 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../../prisma/prisma.module.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { SocialModule } from '../social/social.module.js';
 import { LedgerService } from './ledger.service.js';
+import { WagersController } from './wagers.controller.js';
+import { WagersService } from './wagers.service.js';
 import { WalletController } from './wallet.controller.js';
 
 /** The API's side of credits and wagers. Settlement is not here: worker only. */
 @Module({
-  imports: [PrismaModule, AuthModule],
-  controllers: [WalletController],
-  providers: [LedgerService],
+  imports: [PrismaModule, AuthModule, SocialModule],
+  controllers: [WalletController, WagersController],
+  providers: [LedgerService, WagersService],
 })
 export class WagersModule {}

@@ -23,9 +23,12 @@ export interface Movement {
 export class LedgerService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Makes other spending by this user wait until the transaction ends. */
+  /**
+   * Makes other spending by this user wait until the transaction ends.
+   * NO KEY, or it deadlocks with inserts that reference the user.
+   */
   async lockUser(tx: Tx, userId: string): Promise<void> {
-    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE`;
   }
 
   /** The starting credits. Given the first time they're needed, and only once. */

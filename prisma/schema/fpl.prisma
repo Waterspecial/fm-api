@@ -50,6 +50,7 @@ model Gameweek {
   playerStats      PlayerGameweekStat[]
   projections      Projection[]
   recommendations  Recommendation[]
+  wagers           Wager[]
 
   @@unique([season, number])
   @@map("gameweeks")
