@@ -8,8 +8,16 @@ import { PrismaModule } from '../prisma/prisma.module.js';
 import { FplLinkVerifyProcessor } from './fpl-link-verify.processor.js';
 import { FplSyncProcessor } from './fpl-sync.processor.js';
 import { FplSyncScheduler } from './fpl-sync.scheduler.js';
+import { LedgerService } from '../modules/wagers/ledger.service.js';
 import { ManagerSyncQueue } from './manager-sync.queue.js';
-import { FPL_LINK_QUEUE, FPL_QUEUE, queuePrefix } from '../common/queues.js';
+import { WagersProcessor } from './wagers.processor.js';
+import { WagersScheduler } from './wagers.scheduler.js';
+import {
+  FPL_LINK_QUEUE,
+  FPL_QUEUE,
+  queuePrefix,
+  WAGERS_QUEUE,
+} from '../common/queues.js';
 
 /**
  * The root module of the worker process (`src/worker.ts`). Owns the BullMQ
@@ -37,6 +45,10 @@ import { FPL_LINK_QUEUE, FPL_QUEUE, queuePrefix } from '../common/queues.js';
     }),
     // Job options are set by the API, which adds these jobs.
     BullModule.registerQueue({ name: FPL_LINK_QUEUE }),
+    BullModule.registerQueue({
+      name: WAGERS_QUEUE,
+      defaultJobOptions: { removeOnComplete: 50, removeOnFail: 100 },
+    }),
     PrismaModule,
     FplModule,
     ProjectionsModule,
@@ -46,6 +58,9 @@ import { FPL_LINK_QUEUE, FPL_QUEUE, queuePrefix } from '../common/queues.js';
     FplSyncProcessor,
     FplSyncScheduler,
     ManagerSyncQueue,
+    LedgerService,
+    WagersProcessor,
+    WagersScheduler,
   ],
 })
 export class WorkerModule {}

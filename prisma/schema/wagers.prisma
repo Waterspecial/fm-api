@@ -1,0 +1,18 @@
+/// Every movement of credits. Append-only: the database rejects UPDATE and DELETE.
+/// A balance is always SUM(amount). Written only by the wagers module.
+model LedgerEntry {
+  id        Int      @id @default(autoincrement())
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  /// Positive adds credits, negative spends them.
+  amount    Int
+  /// signup, topup, stake, refund or payout.
+  reason    String
+  wagerId   String?  @map("wager_id") @db.Uuid
+  /// Unique, so the same movement can never be recorded twice.
+  dedupeKey String   @unique @map("dedupe_key")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("ledger_entries")
+}

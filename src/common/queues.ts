@@ -23,3 +23,7 @@ export interface VerifyLinkData {
 /** Tests get their own Redis keys, so a running dev worker never takes their jobs. */
 export const queuePrefix = (nodeEnv: string) =>
   nodeEnv === 'test' ? 'bull-test' : 'bull';
+
+// Credits and settlement, processed only by the worker.
+export const WAGERS_QUEUE = 'wagers';
+export const TOPUP_JOB = 'top-up';

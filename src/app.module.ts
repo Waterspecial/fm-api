@@ -6,6 +6,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { FplLinkModule } from './modules/fpl-link/fpl-link.module.js';
 import { SquadModule } from './modules/squad/squad.module.js';
 import { AnalysisModule } from './modules/projections/analysis.module.js';
+import { WagersModule } from './modules/wagers/wagers.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -16,6 +17,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     FplLinkModule,
     SquadModule,
     AnalysisModule,
+    WagersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
