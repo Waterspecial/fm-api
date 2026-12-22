@@ -179,6 +179,29 @@ describe('Wagers (e2e)', () => {
     expect(await invited.balance()).toBe(750);
   });
 
+  it('ranks a group, counting staked credits', async () => {
+    const creator = await signUp();
+    const friend = await signUp();
+    const outsider = await signUp();
+    const { body: group } = await creator
+      .post('/groups')
+      .send({ name: 'Board' })
+      .expect(201);
+    await friend.post('/groups/join').send({ inviteCode: group.inviteCode });
+    await friend.balance();
+    await open(creator);
+
+    const board = await creator
+      .get(`/leaderboards?groupId=${group.id}`)
+      .expect(200);
+    expect(board.body.total).toBe(2);
+    expect(
+      board.body.entries.map((e: { credits: number }) => e.credits),
+    ).toEqual([1000, 1000]);
+    await outsider.get(`/leaderboards?groupId=${group.id}`).expect(404);
+    await creator.get('/leaderboards?limit=1').expect(200);
+  });
+
   it('cancels once, by its creator only', async () => {
     const creator = await signUp();
     const other = await signUp();
