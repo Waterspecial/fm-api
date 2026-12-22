@@ -11,6 +11,7 @@ export async function deleteUsers(prisma: PrismaService, emails: string[]) {
     await tx.$executeRaw`SET LOCAL fm.ledger_cleanup = 'on'`;
     // Cascades to participants.
     await tx.wager.deleteMany({ where: { creatorId: { in: ids } } });
+    await tx.group.deleteMany({ where: { ownerId: { in: ids } } });
     await tx.ledgerEntry.deleteMany({ where: { userId: { in: ids } } });
     await tx.user.deleteMany({ where: { id: { in: ids } } });
   });

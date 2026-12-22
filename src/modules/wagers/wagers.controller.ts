@@ -85,6 +85,28 @@ export class WagersController {
     return this.wagers.create(userId, requireKey(key), body);
   }
 
+  @Post('wagers/:id/accept')
+  @HttpCode(HttpStatus.OK)
+  @KeyHeader()
+  @ApiResponse({
+    status: 200,
+    description: 'Matched; your stake is deducted',
+    schema: schemaRef(wagerSchema),
+  })
+  @ApiError(400, 'Missing key, or stake over your limit')
+  @ApiError(401, 'Missing, invalid or expired access token')
+  @ApiError(403, 'No verified FPL ID')
+  @ApiError(404, 'No such wager, or not offered to you')
+  @ApiError(409, 'No longer open, or it is your own')
+  @ApiError(422, 'Idempotency-Key reused for a different request')
+  accept(
+    @CurrentUser() { userId }: AuthUser,
+    @Headers('idempotency-key') key: string | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<Wager> {
+    return this.wagers.accept(userId, requireKey(key), id);
+  }
+
   @Post('wagers/:id/cancel')
   @HttpCode(HttpStatus.OK)
   @ApiResponse({ status: 200, schema: schemaRef(wagerSchema) })

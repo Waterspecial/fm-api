@@ -105,6 +105,40 @@ export class WagersService {
     return this.read(id, userId);
   }
 
+  /** An opponent matches the stake. */
+  async accept(userId: string, key: string, wagerId: string): Promise<Wager> {
+    await this.prisma.$transaction(async (tx) => {
+      if (await claimKey(tx, userId, key, ['accept', wagerId])) return;
+
+      // Lock order everywhere: the wager, then the user.
+      const wager = await this.lockWager(tx, wagerId);
+      if (!wager || !(await this.canSee(tx, wager, userId))) {
+        throw new NotFoundException('No such wager');
+      }
+      if (wager.creatorId === userId) {
+        throw new ConflictException("You can't accept your own wager");
+      }
+      if (wager.status !== 'open' || wager.expiresAt <= new Date()) {
+        throw new ConflictException('This wager is no longer open');
+      }
+      const fplEntryId = await this.verifiedEntry(tx, userId);
+      if (wager.participants.some((p) => p.fplEntryId === fplEntryId)) {
+        throw new ConflictException('Both sides have the same FPL ID');
+      }
+
+      await tx.wagerParticipant.create({
+        data: { wagerId, userId, side: 'opponent', fplEntryId },
+      });
+      await tx.wager.update({
+        where: { id: wagerId },
+        data: { status: 'matched' },
+      });
+      await this.stake(tx, userId, wagerId, wager.stake, wager.visibility);
+      await finishKey(tx, userId, key, wagerId);
+    });
+    return this.read(wagerId, userId);
+  }
+
   /** Only the creator, only while open. Refunds the stake. */
   async cancel(userId: string, wagerId: string): Promise<Wager> {
     await this.prisma.$transaction(async (tx) => {
@@ -195,6 +229,24 @@ export class WagersService {
       where: { id },
       include: { participants: true },
     });
+  }
+
+  // Private wagers are for group members, or only the one invited.
+  private async canSee(
+    tx: Tx,
+    wager: {
+      visibility: Visibility;
+      groupId: string | null;
+      invitedUserId: string | null;
+    },
+    userId: string,
+  ): Promise<boolean> {
+    if (wager.visibility === 'public') return true;
+    if (wager.invitedUserId && wager.invitedUserId !== userId) return false;
+    const member = await tx.groupMember.findUnique({
+      where: { groupId_userId: { groupId: wager.groupId!, userId } },
+    });
+    return member !== null;
   }
 
   private async verifiedEntry(db: Tx, userId: string): Promise<number> {

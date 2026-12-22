@@ -113,6 +113,72 @@ describe('Wagers (e2e)', () => {
     expect(await creator.balance()).toBeGreaterThanOrEqual(0);
   });
 
+  async function open(
+    creator: Awaited<ReturnType<typeof signUp>>,
+    body: object = publicWager,
+  ): Promise<string> {
+    return (await creator.post('/wagers').send(body).expect(201)).body.id;
+  }
+
+  it('lets exactly one of two opponents accept', async () => {
+    const creator = await signUp();
+    const first = await signUp();
+    const second = await signUp();
+    const id = await open(creator);
+
+    await creator.post(`/wagers/${id}/accept`).expect(409);
+    const results = await Promise.all(
+      [first, second].map((p) => p.post(`/wagers/${id}/accept`)),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect((await first.balance()) + (await second.balance())).toBe(1950);
+    await creator.post(`/wagers/${id}/cancel`).expect(409);
+  });
+
+  it('lets only one of accept and cancel win', async () => {
+    const creator = await signUp();
+    const opponent = await signUp();
+    const id = await open(creator);
+
+    const results = await Promise.all([
+      opponent.post(`/wagers/${id}/accept`),
+      creator.post(`/wagers/${id}/cancel`),
+    ]);
+
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    const accepted = results[0].status === 200;
+    expect(await creator.balance()).toBe(accepted ? 950 : 1000);
+    expect(await opponent.balance()).toBe(accepted ? 950 : 1000);
+  });
+
+  it('keeps private wagers to the group and the invited', async () => {
+    const creator = await signUp();
+    const friend = await signUp();
+    const invited = await signUp();
+    const outsider = await signUp();
+    const { body: group } = await creator
+      .post('/groups')
+      .send({ name: 'League' })
+      .expect(201);
+    for (const user of [friend, invited]) {
+      await user.post('/groups/join').send({ inviteCode: group.inviteCode });
+    }
+    const id = await open(creator, {
+      visibility: 'private',
+      stake: 250,
+      groupId: group.id,
+      invitedUserId: invited.userId,
+    });
+
+    await outsider.post(`/wagers/${id}/accept`).expect(404);
+    await friend.post(`/wagers/${id}/accept`).expect(404);
+    const key = randomUUID();
+    await invited.post(`/wagers/${id}/accept`, key).expect(200);
+    // A retry gets the same answer and stakes nothing more.
+    await invited.post(`/wagers/${id}/accept`, key).expect(200);
+    expect(await invited.balance()).toBe(750);
+  });
+
   it('cancels once, by its creator only', async () => {
     const creator = await signUp();
     const other = await signUp();
