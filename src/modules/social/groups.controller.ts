@@ -13,6 +13,7 @@ import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiError } from '../../common/api-error.js';
 import { schemaRef } from '../../common/openapi.js';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe.js';
+import { RateLimit } from '../../rate-limit/rate-limit.decorator.js';
 import { AuthGuard, type AuthUser } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import {
@@ -49,6 +50,7 @@ export class GroupsController {
   }
 
   @Post('join')
+  @RateLimit({ limit: 10, windowSeconds: 3600, by: 'user' })
   @HttpCode(HttpStatus.OK)
   @ApiBody({ schema: schemaRef(joinGroupSchema) })
   @ApiResponse({ status: 200, schema: schemaRef(groupSchema) })

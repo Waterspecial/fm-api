@@ -7,6 +7,7 @@ import { ConfigService } from './config/config.service.js';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
+  app.enableShutdownHooks();
 
   // Swagger UI to try the API in a browser. Not served in production.
   if (config.env.NODE_ENV !== 'production') {

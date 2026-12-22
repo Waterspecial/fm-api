@@ -27,6 +27,18 @@ const envSchema = z.object({
     z.string().optional(),
   ),
   ANTHROPIC_MODEL: z.string().default('claude-haiku-5-5'),
+  // The header the platform's proxy puts the caller's IP in (x-real-ip on Railway).
+  // Empty locally, or callers could fake their address.
+  CLIENT_IP_HEADER: z
+    .string()
+    .toLowerCase()
+    .optional()
+    .transform((value) => value || undefined),
+  // Only tests switch this off.
+  RATE_LIMITS_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
   // Signs the access tokens (JWTs). Changing it logs everyone out.
   JWT_SECRET: z
     .string({ error: 'is required' })

@@ -66,5 +66,16 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
     ...document.components,
     schemas: { ...document.components?.schemas, ...zodComponents() },
   };
+  // Every route is rate limited (src/rate-limit).
+  for (const path of Object.values(document.paths)) {
+    for (const operation of Object.values(path)) {
+      (operation as { responses: Record<string, unknown> }).responses['429'] = {
+        description: 'Too many requests; see Retry-After',
+        content: {
+          'application/json': { schema: schemaRef(errorResponseSchema) },
+        },
+      };
+    }
+  }
   return document;
 }

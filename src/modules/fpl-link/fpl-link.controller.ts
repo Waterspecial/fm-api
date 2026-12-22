@@ -10,6 +10,7 @@ import {
 import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { errorResponseSchema, schemaRef } from '../../common/openapi.js';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe.js';
+import { RateLimit } from '../../rate-limit/rate-limit.decorator.js';
 import { AuthGuard, type AuthUser } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import {
@@ -34,6 +35,7 @@ export class FplLinkController {
   constructor(private readonly links: FplLinkService) {}
 
   @Post()
+  @RateLimit({ limit: 10, windowSeconds: 3600, by: 'user' })
   @ApiBody({ schema: schemaRef(startLinkSchema) })
   @ApiLink(201, 'Put verifyCode in your FPL team name, then verify')
   @ApiError(400, 'Invalid input')
@@ -47,6 +49,7 @@ export class FplLinkController {
   }
 
   @Post('verify')
+  @RateLimit({ limit: 10, windowSeconds: 3600, by: 'user' })
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiLink(202, 'Check queued; poll GET /fpl-link')
   @ApiError(401, 'Missing, invalid or expired access token')
