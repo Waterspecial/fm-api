@@ -1,20 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
-import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { INestApplication } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/app.setup.js';
 
 describe('Rate limits (e2e)', () => {
-  const apps: NestExpressApplication[] = [];
+  const apps: INestApplication[] = [];
 
   async function start() {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-    const app = moduleRef.createNestApplication<NestExpressApplication>();
-    configureApp(app);
+    const app = moduleRef.createNestApplication();
     await app.init();
     apps.push(app);
     return app;
@@ -28,7 +26,7 @@ describe('Rate limits (e2e)', () => {
   }
 
   const login = (
-    app: NestExpressApplication,
+    app: INestApplication,
     email: string,
     forwardedFor = '1.1.1.1',
   ) =>
@@ -60,6 +58,19 @@ describe('Rate limits (e2e)', () => {
 
     expect(Number(blocked.headers['retry-after'])).toBeGreaterThan(0);
     await login(second, `other-${email}`).expect(401);
+  });
+
+  it('counts by the proxy header only when told to', async () => {
+    process.env.CLIENT_IP_HEADER = 'x-real-ip';
+    const app = await start();
+    delete process.env.CLIENT_IP_HEADER;
+    const from = (ip: string) =>
+      login(app, `${randomUUID()}@example.com`).set('X-Real-IP', ip);
+
+    for (let i = 0; i < 20; i++) await from('10.0.0.1');
+
+    await from('10.0.0.1').expect(429);
+    await from('10.0.0.2').expect(401);
   });
 
   it('ignores a forged X-Forwarded-For', async () => {

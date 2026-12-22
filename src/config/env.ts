@@ -27,8 +27,13 @@ const envSchema = z.object({
     z.string().optional(),
   ),
   ANTHROPIC_MODEL: z.string().default('claude-haiku-5-5'),
-  // How many proxies sit in front of the API (1 on Railway, 0 locally).
-  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  // The header the platform's proxy puts the caller's IP in (x-real-ip on Railway).
+  // Empty locally, or callers could fake their address.
+  CLIENT_IP_HEADER: z
+    .string()
+    .toLowerCase()
+    .optional()
+    .transform((value) => value || undefined),
   // Only tests switch this off.
   RATE_LIMITS_ENABLED: z
     .enum(['true', 'false'])

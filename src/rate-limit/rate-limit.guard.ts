@@ -102,7 +102,8 @@ export class RateLimitGuard implements CanActivate {
         }
       }
     }
-    return `ip:${request.ip}`;
+    const header = this.config.env.CLIENT_IP_HEADER;
+    return `ip:${(header && request.headers[header]) || request.ip}`;
   }
 
   private warn(reason: string) {

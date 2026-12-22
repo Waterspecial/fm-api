@@ -58,7 +58,7 @@ This is the backend for an FPL (Fantasy Premier League) companion. It produces p
 - The Anthropic API with structured outputs, validated with Zod.
 - Vitest for unit tests, and Testcontainers for Postgres integration tests.
 - Docker Compose runs Postgres and Redis locally. A seed script loads a saved FPL snapshot, so local development never calls FPL.
-- The API deploys to Railway as Docker images in GHCR.
+- The API deploys to Railway as Docker images in GHCR. See `docs/deployment.md`.
 
 ## Architecture
 
