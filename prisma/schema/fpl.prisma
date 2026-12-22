@@ -48,6 +48,7 @@ model Gameweek {
   managerGameweeks ManagerGameweek[]
   managerPicks     ManagerPick[]
   playerStats      PlayerGameweekStat[]
+  projections      Projection[]
 
   @@unique([season, number])
   @@map("gameweeks")
@@ -83,11 +84,20 @@ model Player {
   /// 0-100, or null when there's no doubt about the player.
   chanceOfPlayingNextRound Int? @map("chance_of_playing_next_round")
 
+  /// Season numbers from FPL, used by the projections model.
+  totalPoints     Int   @default(0) @map("total_points")
+  pointsPerGame   Float @default(0) @map("points_per_game")
+  form            Float @default(0)
+  minutes         Int   @default(0)
+  expectedGoals   Float @default(0) @map("expected_goals")
+  expectedAssists Float @default(0) @map("expected_assists")
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   managerPicks ManagerPick[]
   stats        PlayerGameweekStat[]
+  projections  Projection[]
 
   @@index([teamId])
   @@map("players")
@@ -232,4 +242,21 @@ model PlayerGameweekStat {
   @@unique([playerId, gameweekId])
   @@index([gameweekId])
   @@map("player_gameweek_stats")
+}
+
+/// Expected points for one player in one gameweek. A range, never a promise.
+model Projection {
+  id             Int      @id @default(autoincrement())
+  playerId       Int      @map("player_id")
+  player         Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  gameweekId     Int      @map("gameweek_id")
+  gameweek       Gameweek @relation(fields: [gameweekId], references: [id], onDelete: Cascade)
+  expectedPoints Float    @map("expected_points")
+  low            Float
+  high           Float
+  modelVersion   String   @map("model_version")
+
+  @@unique([playerId, gameweekId, modelVersion])
+  @@index([gameweekId])
+  @@map("projections")
 }

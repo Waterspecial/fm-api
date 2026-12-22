@@ -11,6 +11,7 @@ import {
 } from '../common/queues.js';
 import { LiveSyncService } from '../modules/fpl/live-sync.service.js';
 import { ManagerSyncService } from '../modules/fpl/manager-sync.service.js';
+import { ProjectionsService } from '../modules/projections/projections.service.js';
 import { ManagerSyncQueue } from './manager-sync.queue.js';
 
 @Processor(FPL_QUEUE, { concurrency: 1 })
@@ -22,6 +23,7 @@ export class FplSyncProcessor extends WorkerHost {
     private readonly managers: ManagerSyncService,
     private readonly managerQueue: ManagerSyncQueue,
     private readonly live: LiveSyncService,
+    private readonly projections: ProjectionsService,
   ) {
     super();
   }
@@ -32,6 +34,7 @@ export class FplSyncProcessor extends WorkerHost {
     switch (job.name) {
       case FPL_SYNC_JOB: {
         const counts = await this.sync.syncAll();
+        await this.projections.recalculate();
         // Refresh squads against the data we just saved.
         await this.managerQueue.addAllVerified();
         return counts;

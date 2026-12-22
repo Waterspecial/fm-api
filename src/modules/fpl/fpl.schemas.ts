@@ -42,6 +42,13 @@ export const fplPlayerSchema = z.object({
   status: z.string(),
   news: z.string(),
   chance_of_playing_next_round: z.number().int().nullable(),
+  total_points: z.number().int(),
+  minutes: z.number().int(),
+  // FPL sends these decimals as strings.
+  points_per_game: z.coerce.number(),
+  form: z.coerce.number(),
+  expected_goals: z.coerce.number(),
+  expected_assists: z.coerce.number(),
 });
 
 export type FplPlayer = z.infer<typeof fplPlayerSchema>;

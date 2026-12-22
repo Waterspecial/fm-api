@@ -2,6 +2,7 @@ import type { Job } from 'bullmq';
 import type { FplSyncService } from '../modules/fpl/fpl-sync.service.js';
 import type { ManagerSyncService } from '../modules/fpl/manager-sync.service.js';
 import type { LiveSyncService } from '../modules/fpl/live-sync.service.js';
+import type { ProjectionsService } from '../modules/projections/projections.service.js';
 import { FplSyncProcessor } from './fpl-sync.processor.js';
 import type { ManagerSyncQueue } from './manager-sync.queue.js';
 
@@ -32,6 +33,7 @@ describe('FplSyncProcessor', () => {
       { sync: syncManager } as unknown as ManagerSyncService,
       { addAllVerified } as unknown as ManagerSyncQueue,
       {} as LiveSyncService,
+      { recalculate: vi.fn() } as unknown as ProjectionsService,
     );
   });
 

@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '../config/config.module.js';
 import { ConfigService } from '../config/config.service.js';
 import { FplModule } from '../modules/fpl/fpl.module.js';
+import { ProjectionsModule } from '../modules/projections/projections.module.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { FplLinkVerifyProcessor } from './fpl-link-verify.processor.js';
 import { FplSyncProcessor } from './fpl-sync.processor.js';
@@ -38,6 +39,7 @@ import { FPL_LINK_QUEUE, FPL_QUEUE, queuePrefix } from '../common/queues.js';
     BullModule.registerQueue({ name: FPL_LINK_QUEUE }),
     PrismaModule,
     FplModule,
+    ProjectionsModule,
   ],
   providers: [
     FplLinkVerifyProcessor,
