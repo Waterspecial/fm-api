@@ -5,9 +5,11 @@ import { FplSyncService } from '../modules/fpl/fpl-sync.service.js';
 import {
   FPL_QUEUE,
   FPL_SYNC_JOB,
+  SYNC_LIVE_JOB,
   SYNC_MANAGER_JOB,
   type SyncManagerData,
 } from '../common/queues.js';
+import { LiveSyncService } from '../modules/fpl/live-sync.service.js';
 import { ManagerSyncService } from '../modules/fpl/manager-sync.service.js';
 import { ManagerSyncQueue } from './manager-sync.queue.js';
 
@@ -19,6 +21,7 @@ export class FplSyncProcessor extends WorkerHost {
     private readonly sync: FplSyncService,
     private readonly managers: ManagerSyncService,
     private readonly managerQueue: ManagerSyncQueue,
+    private readonly live: LiveSyncService,
   ) {
     super();
   }
@@ -33,6 +36,8 @@ export class FplSyncProcessor extends WorkerHost {
         await this.managerQueue.addAllVerified();
         return counts;
       }
+      case SYNC_LIVE_JOB:
+        return this.live.sync();
       case SYNC_MANAGER_JOB:
         return this.managers.sync((job.data as SyncManagerData).fplEntryId);
       default:

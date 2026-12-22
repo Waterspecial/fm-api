@@ -100,6 +100,23 @@ export const fplPicksSchema = z.object({
 
 export type FplPicks = z.infer<typeof fplPicksSchema>;
 
+// /api/event/{gw}/live/
+export const fplLiveSchema = z.object({
+  elements: z.array(
+    z.object({
+      id: z.number().int(),
+      stats: z.object({
+        total_points: z.number().int(),
+        minutes: z.number().int(),
+        bonus: z.number().int(),
+        goals_scored: z.number().int(),
+        assists: z.number().int(),
+        clean_sheets: z.number().int(),
+      }),
+    }),
+  ),
+});
+
 // Whole responses: what each FPL endpoint returns.
 
 // /api/bootstrap-static/

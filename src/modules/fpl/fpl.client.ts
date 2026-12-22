@@ -60,6 +60,11 @@ export class FplClient {
     return this.get(`entry/${entryId}/event/${gameweek}/picks/`);
   }
 
+  /** Every player's numbers for a gameweek, in one response. */
+  getLive(gameweek: number): Promise<unknown> {
+    return this.get(`event/${gameweek}/live/`);
+  }
+
   // Tries once, then once more after each delay in RETRY_DELAYS_MS.
   private async get(path: string): Promise<unknown> {
     for (let attempt = 0; ; attempt++) {

@@ -59,7 +59,11 @@ export class SquadService {
     const picks = await this.prisma.managerPick.findMany({
       where: { managerId, gameweekId },
       orderBy: { position: 'asc' },
-      include: { player: { include: { team: true } } },
+      include: {
+        player: {
+          include: { team: true, stats: { where: { gameweekId } } },
+        },
+      },
     });
 
     const teamIds = picks.map((p) => p.player.teamId);
@@ -84,6 +88,8 @@ export class SquadService {
       isCaptain: pick.isCaptain,
       isViceCaptain: pick.isViceCaptain,
       multiplier: pick.multiplier,
+      gameweekPoints: pick.player.stats[0]?.points ?? null,
+      minutes: pick.player.stats[0]?.minutes ?? null,
       nextFixtures: nextFixtures(pick.player.teamId, fixtures),
     }));
   }

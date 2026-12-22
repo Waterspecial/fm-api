@@ -896,6 +896,30 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "gameweekPoints": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "nextFixtures": {
             "type": "array",
             "items": {
@@ -914,6 +938,8 @@
           "isCaptain",
           "isViceCaptain",
           "multiplier",
+          "gameweekPoints",
+          "minutes",
           "nextFixtures"
         ],
         "additionalProperties": false

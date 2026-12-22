@@ -23,6 +23,9 @@ const pick = z
     isCaptain: z.boolean(),
     isViceCaptain: z.boolean(),
     multiplier: z.int(),
+    // Null until the gameweek's matches have been synced.
+    gameweekPoints: z.int().nullable(),
+    minutes: z.int().nullable(),
     nextFixtures: z.array(fixture),
   })
   .register(apiSchemas, { id: 'SquadPick' });

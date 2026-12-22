@@ -37,6 +37,8 @@ model Gameweek {
   finished    Boolean
   /// True once FPL has confirmed bonus points. Settlement runs only after this.
   dataChecked Boolean @map("data_checked")
+  /// Set once the final scores are stored, after dataChecked.
+  liveFinalAt DateTime? @map("live_final_at")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -45,6 +47,7 @@ model Gameweek {
   snapshots        GameweekSnapshot[]
   managerGameweeks ManagerGameweek[]
   managerPicks     ManagerPick[]
+  playerStats      PlayerGameweekStat[]
 
   @@unique([season, number])
   @@map("gameweeks")
@@ -84,6 +87,7 @@ model Player {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   managerPicks ManagerPick[]
+  stats        PlayerGameweekStat[]
 
   @@index([teamId])
   @@map("players")
@@ -132,6 +136,8 @@ model Fixture {
 enum SnapshotSource {
   BOOTSTRAP_STATIC
   FIXTURES
+  /// One per gameweek, replaced on each live run.
+  LIVE
 }
 
 /// A raw FPL response, stored untouched before it's validated and normalised.
@@ -206,4 +212,24 @@ model ManagerPick {
 
   @@unique([managerId, gameweekId, position])
   @@map("manager_picks")
+}
+
+/// A player's live (then final) numbers for one gameweek. Double gameweeks are totals.
+model PlayerGameweekStat {
+  id          Int      @id @default(autoincrement())
+  playerId    Int      @map("player_id")
+  player      Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  gameweekId  Int      @map("gameweek_id")
+  gameweek    Gameweek @relation(fields: [gameweekId], references: [id], onDelete: Cascade)
+  points      Int
+  minutes     Int
+  bonus       Int
+  goals       Int
+  assists     Int
+  cleanSheets Int      @map("clean_sheets")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([playerId, gameweekId])
+  @@index([gameweekId])
+  @@map("player_gameweek_stats")
 }

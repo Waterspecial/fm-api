@@ -3,6 +3,7 @@
 export const FPL_QUEUE = 'fpl';
 export const FPL_SYNC_JOB = 'sync';
 export const SYNC_MANAGER_JOB = 'sync-manager';
+export const SYNC_LIVE_JOB = 'sync-live';
 
 export interface SyncManagerData {
   fplEntryId: number;
