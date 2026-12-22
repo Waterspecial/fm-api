@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -8,14 +9,17 @@ import {
   type SquadPlayer,
 } from '../../projections/team-rating.js';
 import { suggestTransfers } from '../../projections/transfers.js';
+import { Explainer } from './explainer.js';
+import type { ExplanationType as Type } from './explanation-templates.js';
 import { loadMarket } from './market.js';
-
-type Type = 'rating' | 'captain' | 'transfers';
 
 /** Works out each user's recommendations for the next gameweek. Run by the worker. */
 @Injectable()
 export class RecommendationsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly explainer: Explainer,
+  ) {}
 
   async recalculateForEntry(fplEntryId: number): Promise<{ users: number }> {
     const links = await this.prisma.fplLink.findMany({
@@ -87,9 +91,24 @@ export class RecommendationsService {
     type: Type,
     payload: object,
   ): Promise<void> {
-    const data = { payload: payload as Prisma.InputJsonValue };
+    const key = { userId_gameweekId_type: { userId, gameweekId, type } };
+    const hash = createHash('sha256')
+      .update(JSON.stringify([this.explainer.model, payload]))
+      .digest('hex');
+    const existing = await this.prisma.recommendation.findUnique({
+      where: key,
+    });
+    // Same inputs, same explanation: don't pay for it twice.
+    if (existing?.inputHash === hash) return;
+
+    const { text, final } = await this.explainer.explain(type, payload);
+    const data = {
+      payload: payload as Prisma.InputJsonValue,
+      explanation: text,
+      inputHash: final ? hash : null,
+    };
     await this.prisma.recommendation.upsert({
-      where: { userId_gameweekId_type: { userId, gameweekId, type } },
+      where: key,
       update: data,
       create: { userId, gameweekId, type, ...data },
     });

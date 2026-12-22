@@ -69,6 +69,8 @@ model Recommendation {
   type        String
   payload     Json
   explanation String?
+  /// What the explanation was written from. Null means write it again.
+  inputHash   String?  @map("input_hash")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   @@unique([userId, gameweekId, type])
