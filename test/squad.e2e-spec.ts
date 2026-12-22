@@ -194,4 +194,19 @@ describe('Squad (e2e)', () => {
     ]);
     expect(JSON.stringify(full.body)).not.toContain('Never');
   });
+
+  it('serves the briefing the worker calculated', async () => {
+    const briefing = () =>
+      request(app.getHttpServer())
+        .get('/me/briefing?gw=1')
+        .set('Authorization', `Bearer ${token}`);
+
+    const before = await briefing().expect(200);
+    expect(before.body).toMatchObject({ rating: null, captain: null });
+
+    await request(app.getHttpServer())
+      .get('/me/briefing?gw=99')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(400);
+  });
 });

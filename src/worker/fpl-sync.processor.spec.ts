@@ -3,6 +3,7 @@ import type { FplSyncService } from '../modules/fpl/fpl-sync.service.js';
 import type { ManagerSyncService } from '../modules/fpl/manager-sync.service.js';
 import type { LiveSyncService } from '../modules/fpl/live-sync.service.js';
 import type { ProjectionsService } from '../modules/projections/projections.service.js';
+import type { RecommendationsService } from '../modules/projections/recommendations.service.js';
 import { FplSyncProcessor } from './fpl-sync.processor.js';
 import type { ManagerSyncQueue } from './manager-sync.queue.js';
 
@@ -34,6 +35,7 @@ describe('FplSyncProcessor', () => {
       { addAllVerified } as unknown as ManagerSyncQueue,
       {} as LiveSyncService,
       { recalculate: vi.fn() } as unknown as ProjectionsService,
+      { recalculateForEntry: vi.fn() } as unknown as RecommendationsService,
     );
   });
 

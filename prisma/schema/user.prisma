@@ -12,7 +12,8 @@ model User {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   refreshTokens RefreshToken[]
-  fplLink       FplLink?
+  fplLink         FplLink?
+  recommendations Recommendation[]
 
   @@map("users")
 }
@@ -55,4 +56,21 @@ model FplLink {
   updatedAt     DateTime      @updatedAt @map("updated_at")
 
   @@map("fpl_links")
+}
+
+/// What the app suggests to a user for one gameweek. Written by the worker (ADR 0004).
+model Recommendation {
+  id          Int      @id @default(autoincrement())
+  userId      String   @map("user_id") @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gameweekId  Int      @map("gameweek_id")
+  gameweek    Gameweek @relation(fields: [gameweekId], references: [id], onDelete: Cascade)
+  /// rating, captain or transfers.
+  type        String
+  payload     Json
+  explanation String?
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, gameweekId, type])
+  @@map("recommendations")
 }

@@ -455,6 +455,71 @@
           "squad"
         ]
       }
+    },
+    "/me/briefing": {
+      "get": {
+        "operationId": "BriefingController_get",
+        "parameters": [
+          {
+            "name": "gw",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recommendations for the gameweek (default: the next one)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Briefing"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid gameweek",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No verified FPL ID, or no such gameweek",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "briefing"
+        ]
+      }
     }
   },
   "info": {
@@ -491,6 +556,95 @@
           "accessToken",
           "refreshToken",
           "user"
+        ],
+        "additionalProperties": false
+      },
+      "Briefing": {
+        "type": "object",
+        "properties": {
+          "gameweek": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeamRating"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "captain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaptainPick"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "gameweek",
+          "rating",
+          "captain"
+        ],
+        "additionalProperties": false
+      },
+      "CaptainChoice": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string"
+          },
+          "expectedPoints": {
+            "type": "number"
+          },
+          "low": {
+            "type": "number"
+          },
+          "high": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "playerId",
+          "name",
+          "expectedPoints",
+          "low",
+          "high"
+        ],
+        "additionalProperties": false
+      },
+      "CaptainPick": {
+        "type": "object",
+        "properties": {
+          "captain": {
+            "$ref": "#/components/schemas/CaptainChoice"
+          },
+          "viceCaptain": {
+            "$ref": "#/components/schemas/CaptainChoice"
+          },
+          "explanation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "captain",
+          "viceCaptain",
+          "explanation"
         ],
         "additionalProperties": false
       },
@@ -974,6 +1128,51 @@
         },
         "required": [
           "fplEntryId"
+        ],
+        "additionalProperties": false
+      },
+      "TeamRating": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "startingXi": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "bench": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "captaincy": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "fixtures": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "explanation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "total",
+          "startingXi",
+          "bench",
+          "captaincy",
+          "fixtures",
+          "explanation"
         ],
         "additionalProperties": false
       }

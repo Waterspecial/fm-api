@@ -12,6 +12,7 @@ import {
 import { LiveSyncService } from '../modules/fpl/live-sync.service.js';
 import { ManagerSyncService } from '../modules/fpl/manager-sync.service.js';
 import { ProjectionsService } from '../modules/projections/projections.service.js';
+import { RecommendationsService } from '../modules/projections/recommendations.service.js';
 import { ManagerSyncQueue } from './manager-sync.queue.js';
 
 @Processor(FPL_QUEUE, { concurrency: 1 })
@@ -24,6 +25,7 @@ export class FplSyncProcessor extends WorkerHost {
     private readonly managerQueue: ManagerSyncQueue,
     private readonly live: LiveSyncService,
     private readonly projections: ProjectionsService,
+    private readonly recommendations: RecommendationsService,
   ) {
     super();
   }
@@ -41,8 +43,12 @@ export class FplSyncProcessor extends WorkerHost {
       }
       case SYNC_LIVE_JOB:
         return this.live.sync();
-      case SYNC_MANAGER_JOB:
-        return this.managers.sync((job.data as SyncManagerData).fplEntryId);
+      case SYNC_MANAGER_JOB: {
+        const { fplEntryId } = job.data as SyncManagerData;
+        const synced = await this.managers.sync(fplEntryId);
+        await this.recommendations.recalculateForEntry(fplEntryId);
+        return synced;
+      }
       default:
         throw new Error(`Unknown job "${job.name}" on the ${FPL_QUEUE} queue`);
     }

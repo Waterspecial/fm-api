@@ -49,6 +49,7 @@ model Gameweek {
   managerPicks     ManagerPick[]
   playerStats      PlayerGameweekStat[]
   projections      Projection[]
+  recommendations  Recommendation[]
 
   @@unique([season, number])
   @@map("gameweeks")
