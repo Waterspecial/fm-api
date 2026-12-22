@@ -7,24 +7,12 @@ import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import type { AuthTokens, PublicUser } from './auth.schemas.js';
 import {
   generateRefreshToken,
   hashToken,
   REFRESH_TOKEN_TTL_MS,
 } from './tokens.js';
-
-/** What the API returns about a user. Never includes the password hash. */
-export interface PublicUser {
-  id: string;
-  email: string;
-  displayName: string;
-}
-
-export interface AuthTokens {
-  accessToken: string;
-  refreshToken: string;
-  user: PublicUser;
-}
 
 const INVALID_LOGIN = 'Wrong email or password';
 

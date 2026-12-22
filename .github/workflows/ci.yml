@@ -48,6 +48,14 @@ jobs:
 
       - run: npm run build
 
+      - name: Check openapi.json matches the code
+        run: |
+          node dist/scripts/openapi.js
+          git diff --exit-code openapi.json || {
+            echo "::error::openapi.json is out of date. Run 'npm run openapi' and commit it."
+            exit 1
+          }
+
       - run: npm test
 
       - run: npx prisma migrate deploy
