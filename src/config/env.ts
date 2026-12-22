@@ -21,6 +21,12 @@ const envSchema = z.object({
     .url({ error: 'must be a URL' })
     .endsWith('/', 'must end with /')
     .default('https://fantasy.premierleague.com/api/'),
+  // Optional: without a key, recommendations get template explanations.
+  ANTHROPIC_API_KEY: z.preprocess(
+    (value) => value || undefined,
+    z.string().optional(),
+  ),
+  ANTHROPIC_MODEL: z.string().default('claude-haiku-5-5'),
   // Signs the access tokens (JWTs). Changing it logs everyone out.
   JWT_SECRET: z
     .string({ error: 'is required' })

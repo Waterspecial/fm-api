@@ -37,12 +37,21 @@ model Gameweek {
   finished    Boolean
   /// True once FPL has confirmed bonus points. Settlement runs only after this.
   dataChecked Boolean @map("data_checked")
+  /// Set once the final scores are stored, after dataChecked.
+  liveFinalAt DateTime? @map("live_final_at")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  fixtures  Fixture[]
-  snapshots GameweekSnapshot[]
+  fixtures         Fixture[]
+  snapshots        GameweekSnapshot[]
+  managerGameweeks ManagerGameweek[]
+  managerPicks     ManagerPick[]
+  playerStats      PlayerGameweekStat[]
+  projections      Projection[]
+  recommendations  Recommendation[]
+  wagers           Wager[]
+  scoreSnapshots   SettlementSnapshot[]
 
   @@unique([season, number])
   @@map("gameweeks")
@@ -78,8 +87,20 @@ model Player {
   /// 0-100, or null when there's no doubt about the player.
   chanceOfPlayingNextRound Int? @map("chance_of_playing_next_round")
 
+  /// Season numbers from FPL, used by the projections model.
+  totalPoints     Int   @default(0) @map("total_points")
+  pointsPerGame   Float @default(0) @map("points_per_game")
+  form            Float @default(0)
+  minutes         Int   @default(0)
+  expectedGoals   Float @default(0) @map("expected_goals")
+  expectedAssists Float @default(0) @map("expected_assists")
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
+
+  managerPicks ManagerPick[]
+  stats        PlayerGameweekStat[]
+  projections  Projection[]
 
   @@index([teamId])
   @@map("players")
@@ -128,6 +149,8 @@ model Fixture {
 enum SnapshotSource {
   BOOTSTRAP_STATIC
   FIXTURES
+  /// One per gameweek, replaced on each live run.
+  LIVE
 }
 
 /// A raw FPL response, stored untouched before it's validated and normalised.
@@ -145,4 +168,100 @@ model GameweekSnapshot {
   @@index([source, takenAt])
   @@index([gameweekId])
   @@map("gameweek_snapshots")
+}
+
+/// An app user's FPL team. Filled by the worker. No real names or regions, ever.
+model FplManager {
+  id          Int    @id @default(autoincrement())
+  fplEntryId  Int    @unique @map("fpl_entry_id")
+  teamName    String @map("team_name")
+  totalPoints Int    @map("total_points")
+  overallRank Int?   @map("overall_rank")
+  /// In tenths, as of the last deadline. Null before the team's first deadline.
+  bank        Int?
+  /// In tenths, as FPL reports it (includes the bank).
+  value       Int?
+  /// For the next gameweek, worked out from the team's history.
+  freeTransfers Int @default(1) @map("free_transfers")
+
+  lastSyncedAt DateTime @map("last_synced_at")
+
+  gameweeks ManagerGameweek[]
+  picks     ManagerPick[]
+
+  @@map("fpl_managers")
+}
+
+/// One manager's summary for one gameweek.
+model ManagerGameweek {
+  id            Int        @id @default(autoincrement())
+  managerId     Int        @map("manager_id")
+  manager       FplManager @relation(fields: [managerId], references: [id], onDelete: Cascade)
+  gameweekId    Int        @map("gameweek_id")
+  gameweek      Gameweek   @relation(fields: [gameweekId], references: [id])
+  /// Before transfer hits, which are in transfersCost.
+  points        Int
+  transfersCost Int        @map("transfers_cost")
+  activeChip    String?    @map("active_chip")
+  bank          Int
+  value         Int
+
+  @@unique([managerId, gameweekId])
+  @@map("manager_gameweeks")
+}
+
+/// One of the 15 players a manager picked for a gameweek.
+model ManagerPick {
+  id            Int        @id @default(autoincrement())
+  managerId     Int        @map("manager_id")
+  manager       FplManager @relation(fields: [managerId], references: [id], onDelete: Cascade)
+  gameweekId    Int        @map("gameweek_id")
+  gameweek      Gameweek   @relation(fields: [gameweekId], references: [id])
+  playerId      Int        @map("player_id")
+  player        Player     @relation(fields: [playerId], references: [id])
+  /// 1-11 start, 12-15 are the bench.
+  position      Int
+  multiplier    Int
+  isCaptain     Boolean    @map("is_captain")
+  isViceCaptain Boolean    @map("is_vice_captain")
+
+  @@unique([managerId, gameweekId, position])
+  @@map("manager_picks")
+}
+
+/// A player's live (then final) numbers for one gameweek. Double gameweeks are totals.
+model PlayerGameweekStat {
+  id          Int      @id @default(autoincrement())
+  playerId    Int      @map("player_id")
+  player      Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  gameweekId  Int      @map("gameweek_id")
+  gameweek    Gameweek @relation(fields: [gameweekId], references: [id], onDelete: Cascade)
+  points      Int
+  minutes     Int
+  bonus       Int
+  goals       Int
+  assists     Int
+  cleanSheets Int      @map("clean_sheets")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([playerId, gameweekId])
+  @@index([gameweekId])
+  @@map("player_gameweek_stats")
+}
+
+/// Expected points for one player in one gameweek. A range, never a promise.
+model Projection {
+  id             Int      @id @default(autoincrement())
+  playerId       Int      @map("player_id")
+  player         Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  gameweekId     Int      @map("gameweek_id")
+  gameweek       Gameweek @relation(fields: [gameweekId], references: [id], onDelete: Cascade)
+  expectedPoints Float    @map("expected_points")
+  low            Float
+  high           Float
+  modelVersion   String   @map("model_version")
+
+  @@unique([playerId, gameweekId, modelVersion])
+  @@index([gameweekId])
+  @@map("projections")
 }

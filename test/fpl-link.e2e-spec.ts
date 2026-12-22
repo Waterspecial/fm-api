@@ -10,6 +10,7 @@ import { FPL_LINK_QUEUE, type VerifyLinkData } from '../src/common/queues.js';
 import type { FplClient } from '../src/modules/fpl/fpl.client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { FplLinkVerifyProcessor } from '../src/worker/fpl-link-verify.processor.js';
+import type { ManagerSyncQueue } from '../src/worker/manager-sync.queue.js';
 
 describe('FPL link (e2e)', () => {
   let app: INestApplication<App>;
@@ -58,6 +59,7 @@ describe('FPL link (e2e)', () => {
     const processor = new FplLinkVerifyProcessor(
       prisma,
       fpl as unknown as FplClient,
+      { add: async () => {} } as unknown as ManagerSyncQueue,
     );
     const result = await processor.process(job);
     await job.remove();

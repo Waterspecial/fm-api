@@ -73,6 +73,12 @@ function toPlayerRow(p: FplPlayer, teamIds: Map<number, number>) {
     status: p.status,
     news: p.news,
     chanceOfPlayingNextRound: p.chance_of_playing_next_round,
+    totalPoints: p.total_points,
+    pointsPerGame: p.points_per_game,
+    form: p.form,
+    minutes: p.minutes,
+    expectedGoals: p.expected_goals,
+    expectedAssists: p.expected_assists,
   };
 }
 

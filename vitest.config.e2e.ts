@@ -7,5 +7,7 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    // The files share one database, and some create gameweeks.
+    fileParallelism: false,
   },
 });

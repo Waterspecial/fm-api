@@ -1,0 +1,28 @@
+/// A private circle of users who can wager with each other.
+model Group {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String
+  ownerId    String   @map("owner_id") @db.Uuid
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  inviteCode String   @unique @map("invite_code")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  members GroupMember[]
+  wagers  Wager[]
+
+  @@map("groups")
+}
+
+model GroupMember {
+  groupId  String   @map("group_id") @db.Uuid
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId   String   @map("user_id") @db.Uuid
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// owner or member.
+  role     String
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  @@id([groupId, userId])
+  @@index([userId])
+  @@map("group_members")
+}

@@ -55,6 +55,21 @@ export class FplClient {
     return this.get(`entry/${entryId}/`);
   }
 
+  /** A manager's picks for a gameweek. 404 before that gameweek's deadline. */
+  getPicks(entryId: number, gameweek: number): Promise<unknown> {
+    return this.get(`entry/${entryId}/event/${gameweek}/picks/`);
+  }
+
+  /** Every player's numbers for a gameweek, in one response. */
+  getLive(gameweek: number): Promise<unknown> {
+    return this.get(`event/${gameweek}/live/`);
+  }
+
+  /** A manager's past gameweeks and chips. */
+  getHistory(entryId: number): Promise<unknown> {
+    return this.get(`entry/${entryId}/history/`);
+  }
+
   // Tries once, then once more after each delay in RETRY_DELAYS_MS.
   private async get(path: string): Promise<unknown> {
     for (let attempt = 0; ; attempt++) {

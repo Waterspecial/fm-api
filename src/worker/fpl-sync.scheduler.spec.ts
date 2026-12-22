@@ -41,7 +41,7 @@ describe('FplSyncScheduler', () => {
       queue as unknown as Queue,
     ).onApplicationBootstrap();
 
-    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(2);
     expect(queue.add).toHaveBeenCalledTimes(1);
     expect(queue.add).toHaveBeenCalledWith('sync', {});
   });
@@ -57,7 +57,7 @@ describe('FplSyncScheduler', () => {
       queue as unknown as Queue,
     ).onApplicationBootstrap();
 
-    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(2);
     expect(queue.add).not.toHaveBeenCalled();
   });
 });

@@ -3,6 +3,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { FplHttpError, type FplClient } from '../modules/fpl/fpl.client.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { FplLinkVerifyProcessor } from './fpl-link-verify.processor.js';
+import type { ManagerSyncQueue } from './manager-sync.queue.js';
 
 const link = {
   id: 'link-1',
@@ -25,6 +26,7 @@ describe('FplLinkVerifyProcessor', () => {
   let findUnique: ReturnType<typeof vi.fn>;
   let updateMany: ReturnType<typeof vi.fn>;
   let getEntry: ReturnType<typeof vi.fn>;
+  let add: ReturnType<typeof vi.fn>;
   let processor: FplLinkVerifyProcessor;
 
   beforeEach(() => {
@@ -33,9 +35,11 @@ describe('FplLinkVerifyProcessor', () => {
     getEntry = vi
       .fn()
       .mockResolvedValue({ id: 123, name: 'Team fmabcdef', secret: 'x' });
+    add = vi.fn();
     processor = new FplLinkVerifyProcessor(
       { fplLink: { findUnique, updateMany } } as unknown as PrismaService,
       { getEntry } as unknown as FplClient,
+      { add } as unknown as ManagerSyncQueue,
     );
   });
 
@@ -44,6 +48,7 @@ describe('FplLinkVerifyProcessor', () => {
   it('verifies when the team name has the code', async () => {
     await expect(processor.process(job())).resolves.toBe('verified');
     expect(updateMany.mock.calls[0][0].data.status).toBe('verified');
+    expect(add).toHaveBeenCalledWith(123);
   });
 
   it.each([

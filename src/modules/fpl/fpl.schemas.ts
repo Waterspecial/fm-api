@@ -42,6 +42,13 @@ export const fplPlayerSchema = z.object({
   status: z.string(),
   news: z.string(),
   chance_of_playing_next_round: z.number().int().nullable(),
+  total_points: z.number().int(),
+  minutes: z.number().int(),
+  // FPL sends these decimals as strings.
+  points_per_game: z.coerce.number(),
+  form: z.coerce.number(),
+  expected_goals: z.coerce.number(),
+  expected_assists: z.coerce.number(),
 });
 
 export type FplPlayer = z.infer<typeof fplPlayerSchema>;
@@ -68,6 +75,62 @@ export type FplFixture = z.infer<typeof fplFixtureSchema>;
 export const fplEntrySchema = z.object({
   id: z.number().int(),
   name: z.string(),
+});
+
+// The same endpoint, for a verified user's squad sync. Still no personal fields.
+export const fplManagerSchema = fplEntrySchema.extend({
+  summary_overall_points: z.number().int().nullable(),
+  summary_overall_rank: z.number().int().nullable(),
+  // The last gameweek the team played; null before its first deadline.
+  current_event: z.number().int().nullable(),
+});
+
+// /api/entry/{id}/event/{gw}/picks/
+export const fplPicksSchema = z.object({
+  active_chip: z.string().nullable(),
+  entry_history: z.object({
+    event: z.number().int(),
+    points: z.number().int(),
+    bank: z.number().int(),
+    value: z.number().int(),
+    event_transfers_cost: z.number().int(),
+  }),
+  picks: z.array(
+    z.object({
+      element: z.number().int(),
+      position: z.number().int(),
+      multiplier: z.number().int(),
+      is_captain: z.boolean(),
+      is_vice_captain: z.boolean(),
+    }),
+  ),
+});
+
+export type FplPicks = z.infer<typeof fplPicksSchema>;
+
+// /api/event/{gw}/live/
+export const fplLiveSchema = z.object({
+  elements: z.array(
+    z.object({
+      id: z.number().int(),
+      stats: z.object({
+        total_points: z.number().int(),
+        minutes: z.number().int(),
+        bonus: z.number().int(),
+        goals_scored: z.number().int(),
+        assists: z.number().int(),
+        clean_sheets: z.number().int(),
+      }),
+    }),
+  ),
+});
+
+// /api/entry/{id}/history/
+export const fplHistorySchema = z.object({
+  current: z.array(
+    z.object({ event: z.number().int(), event_transfers: z.number().int() }),
+  ),
+  chips: z.array(z.object({ name: z.string(), event: z.number().int() })),
 });
 
 // Whole responses: what each FPL endpoint returns.
