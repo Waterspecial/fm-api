@@ -27,7 +27,9 @@ describe('ZodValidationPipe', () => {
 
   it('throws 400 listing every bad field', () => {
     expect(errorBody({ password: 'short' })).toEqual({
+      statusCode: 400,
       message: 'Invalid request body',
+      error: 'Bad Request',
       errors: [
         { field: 'name', message: expect.any(String) },
         { field: 'password', message: expect.any(String) },

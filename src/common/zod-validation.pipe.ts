@@ -9,8 +9,11 @@ export class ZodValidationPipe<T extends z.ZodType> implements PipeTransform {
     const result = this.schema.safeParse(value);
     if (!result.success) {
       // Only the field and the message: never echo the input (it may be a password).
+      // Same shape as Nest's other errors (statusCode, message, error), plus `errors`.
       throw new BadRequestException({
+        statusCode: 400,
         message: 'Invalid request body',
+        error: 'Bad Request',
         errors: result.error.issues.map((issue) => ({
           field: issue.path.join('.'),
           message: issue.message,

@@ -30,12 +30,13 @@ Node 24 is pinned in `.nvmrc`. Run `nvm use` first.
 - `npm run worker`: build and start the worker. It syncs FPL at startup and then every 6 hours, and keeps running until you press Ctrl+C. Needs Postgres and Redis running.
 - `npm run worker:dev`: the same, but it rebuilds and restarts when you change a file
 - `npm run db:studio`: browse the local database in your browser
+- `npm run openapi`: regenerate `openapi.json` from the code. It doesn't need Postgres, Redis or `.env`. With `npm run start:dev`, Swagger UI is at http://localhost:3000/docs (not in production).
 - The app and the e2e tests need Postgres running (`docker compose up -d`). The app checks the connection at startup.
 - Copy `.env.example` to `.env` before running the app, and set `JWT_SECRET` to your own value (`openssl rand -base64 48`). The app won't start without it, or if it's shorter than 32 characters.
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every PR and push to `main`: format check, lint (warnings fail), build, unit tests, `prisma migrate deploy` on an empty Postgres, then e2e tests. `main` is protected: merging needs a PR with a passing `check` job. Run the same commands locally before pushing.
+GitHub Actions (`.github/workflows/ci.yml`) runs on every PR and push to `main`: format check, lint (warnings fail), build, a check that `openapi.json` is up to date, unit tests, `prisma migrate deploy` on an empty Postgres, then e2e tests. `main` is protected: merging needs a PR with a passing `check` job. Run the same commands locally before pushing.
 
 ## Working conventions
 
@@ -82,7 +83,7 @@ Breaking any of these is a correctness bug:
 
 ## API contract
 
-NestJS generates `openapi.json`, and it must be committed whenever the API changes. CI checks that it matches the code. `fm-client` generates its typed client from this file, so an API change that isn't reflected in the spec breaks the client build.
+NestJS generates `openapi.json`, and it must be committed whenever the API changes. CI checks that it matches the code. Run `npm run openapi` after any API change. Request and response bodies are Zod schemas registered in `apiSchemas` (`src/common/openapi.ts`); point `@ApiBody` and `@ApiResponse` at them with `schemaRef()`. `fm-client` generates its typed client from this file, so an API change that isn't reflected in the spec breaks the client build.
 
 Big decisions get a short ADR in `docs/adr/`.
 
