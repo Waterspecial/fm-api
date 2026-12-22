@@ -7,8 +7,10 @@ import {
   rateTeam,
   type SquadPlayer,
 } from '../../projections/team-rating.js';
+import { suggestTransfers } from '../../projections/transfers.js';
+import { loadMarket } from './market.js';
 
-type Type = 'rating' | 'captain';
+type Type = 'rating' | 'captain' | 'transfers';
 
 /** Works out each user's recommendations for the next gameweek. Run by the worker. */
 @Injectable()
@@ -42,7 +44,28 @@ export class RecommendationsService {
       low,
       high,
     });
+    const market = await loadMarket(this.prisma, next);
+    const byId = new Map(market.map((p) => [p.playerId, p]));
+    const owned = squad.players.map((p) => byId.get(p.playerId)!);
+    const { bank, freeTransfers } = squad.manager;
+    const brief = (p: (typeof market)[number]) => ({
+      playerId: p.playerId,
+      name: p.name,
+      price: p.price,
+      expectedPoints: Math.round(p.expectedPoints * 100) / 100,
+    });
+
     const payloads: Record<Type, object> = {
+      transfers: {
+        freeTransfers,
+        pricesAreApproximate: true,
+        suggestions: suggestTransfers(
+          owned,
+          market,
+          bank ?? 0,
+          freeTransfers,
+        ).map((s) => ({ ...s, out: brief(s.out), in: brief(s.in) })),
+      },
       rating: rateTeam(squad.players, squad.captainId),
       captain: {
         captain: choice(captainPick.captain),

@@ -34,6 +34,7 @@ export class BriefingService {
       gameweek: gameweek.number,
       rating: find('rating'),
       captain: find('captain'),
+      transfers: find('transfers'),
     };
   }
 }

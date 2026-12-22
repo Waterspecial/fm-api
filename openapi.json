@@ -586,12 +586,23 @@
                 "type": "null"
               }
             ]
+          },
+          "transfers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TransferSuggestions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "gameweek",
           "rating",
-          "captain"
+          "captain",
+          "transfers"
         ],
         "additionalProperties": false
       },
@@ -1172,6 +1183,93 @@
           "bench",
           "captaincy",
           "fixtures",
+          "explanation"
+        ],
+        "additionalProperties": false
+      },
+      "TransferPlayer": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "expectedPoints": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "playerId",
+          "name",
+          "price",
+          "expectedPoints"
+        ],
+        "additionalProperties": false
+      },
+      "TransferSuggestions": {
+        "type": "object",
+        "properties": {
+          "freeTransfers": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "pricesAreApproximate": {
+            "type": "boolean"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "out": {
+                  "$ref": "#/components/schemas/TransferPlayer"
+                },
+                "in": {
+                  "$ref": "#/components/schemas/TransferPlayer"
+                },
+                "gain": {
+                  "type": "number"
+                },
+                "hitCost": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "worthIt": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "out",
+                "in",
+                "gain",
+                "hitCost",
+                "worthIt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "explanation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "freeTransfers",
+          "pricesAreApproximate",
+          "suggestions",
           "explanation"
         ],
         "additionalProperties": false

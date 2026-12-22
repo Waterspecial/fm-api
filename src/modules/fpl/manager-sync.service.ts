@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { freeTransfers } from '../../projections/transfers.js';
 import { FplClient, FplHttpError } from './fpl.client.js';
 import {
   type FplPicks,
+  fplHistorySchema,
   fplManagerSchema,
   fplPicksSchema,
 } from './fpl.schemas.js';
@@ -25,7 +27,18 @@ export class ManagerSyncService {
         ? null
         : await this.fetchSquad(fplEntryId, entry.current_event);
 
+    const history = fplHistorySchema.parse(
+      await this.fpl.getHistory(fplEntryId),
+    );
+
     const manager = {
+      freeTransfers: freeTransfers(
+        history.current.map((h) => ({
+          event: h.event,
+          transfers: h.event_transfers,
+        })),
+        history.chips,
+      ),
       teamName: entry.name,
       totalPoints: entry.summary_overall_points ?? 0,
       overallRank: entry.summary_overall_rank,

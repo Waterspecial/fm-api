@@ -124,6 +124,14 @@ export const fplLiveSchema = z.object({
   ),
 });
 
+// /api/entry/{id}/history/
+export const fplHistorySchema = z.object({
+  current: z.array(
+    z.object({ event: z.number().int(), event_transfers: z.number().int() }),
+  ),
+  chips: z.array(z.object({ name: z.string(), event: z.number().int() })),
+});
+
 // Whole responses: what each FPL endpoint returns.
 
 // /api/bootstrap-static/

@@ -65,6 +65,11 @@ export class FplClient {
     return this.get(`event/${gameweek}/live/`);
   }
 
+  /** A manager's past gameweeks and chips. */
+  getHistory(entryId: number): Promise<unknown> {
+    return this.get(`entry/${entryId}/history/`);
+  }
+
   // Tries once, then once more after each delay in RETRY_DELAYS_MS.
   private async get(path: string): Promise<unknown> {
     for (let attempt = 0; ; attempt++) {

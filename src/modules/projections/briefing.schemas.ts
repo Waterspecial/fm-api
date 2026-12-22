@@ -30,12 +30,40 @@ export const captainSchema = z
   })
   .register(apiSchemas, { id: 'CaptainPick' });
 
+const transferPlayer = z
+  .object({
+    playerId: z.int(),
+    name: z.string(),
+    price: z.int(),
+    expectedPoints: z.number(),
+  })
+  .register(apiSchemas, { id: 'TransferPlayer' });
+
+export const transfersSchema = z
+  .object({
+    freeTransfers: z.int(),
+    // FPL doesn't publish selling prices, so budgets use current prices.
+    pricesAreApproximate: z.boolean(),
+    suggestions: z.array(
+      z.object({
+        out: transferPlayer,
+        in: transferPlayer,
+        gain: z.number(),
+        hitCost: z.int(),
+        worthIt: z.boolean(),
+      }),
+    ),
+    explanation: z.string().nullable(),
+  })
+  .register(apiSchemas, { id: 'TransferSuggestions' });
+
 export const briefingSchema = z
   .object({
     gameweek: z.int(),
     // Each is null until the worker has calculated it.
     rating: ratingSchema.nullable(),
     captain: captainSchema.nullable(),
+    transfers: transfersSchema.nullable(),
   })
   .register(apiSchemas, { id: 'Briefing' });
 

@@ -179,6 +179,8 @@ model FplManager {
   bank        Int?
   /// In tenths, as FPL reports it (includes the bank).
   value       Int?
+  /// For the next gameweek, worked out from the team's history.
+  freeTransfers Int @default(1) @map("free_transfers")
 
   lastSyncedAt DateTime @map("last_synced_at")
 

@@ -116,6 +116,7 @@ describe('Squad (e2e)', () => {
         current_event: 1,
       }),
       getPicks,
+      getHistory: async () => ({ current: [], chips: [] }),
     };
     return new ManagerSyncService(fpl as unknown as FplClient, prisma).sync(
       entryId,
