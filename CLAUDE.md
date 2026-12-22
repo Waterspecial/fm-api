@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-The NestJS scaffold is in place. Feature modules so far: `fpl` (FPL client, snapshots, sync). The worker (`src/worker.ts`) runs the FPL sync with BullMQ at startup and every 6 hours. `docs/FPL Companion PRD and System Design.md` is the source of truth. Read it before starting a feature.
+The NestJS scaffold is in place. Feature modules so far: `fpl` (FPL client, snapshots, sync) and `auth` (sign up, log in, refresh, log out, `GET /me`; protect a route with `@UseGuards(AuthGuard)` and read the user with `@CurrentUser()`). The worker (`src/worker.ts`) runs the FPL sync with BullMQ at startup and every 6 hours. `docs/FPL Companion PRD and System Design.md` is the source of truth. Read it before starting a feature.
 
 The PRD calls the repos `fpl-api` and `fpl-mobile`. On disk they are `fm-api` (this repo: the API and the worker) and `../fm-client` (the Expo app).
 
@@ -31,7 +31,7 @@ Node 24 is pinned in `.nvmrc`. Run `nvm use` first.
 - `npm run worker:dev`: the same, but it rebuilds and restarts when you change a file
 - `npm run db:studio`: browse the local database in your browser
 - The app and the e2e tests need Postgres running (`docker compose up -d`). The app checks the connection at startup.
-- Copy `.env.example` to `.env` before running the app.
+- Copy `.env.example` to `.env` before running the app, and set `JWT_SECRET` to your own value (`openssl rand -base64 48`). The app won't start without it, or if it's shorter than 32 characters.
 
 ## CI
 
@@ -92,8 +92,7 @@ These aren't decided yet. Don't guess: ask, and record the answer as an ADR in `
 
 - **FPL ID verification (FR-02, FR-04).** Verifying the code and loading the squad both need an FPL call, but the API must never call FPL per request. Proposal: the API queues a BullMQ job, the worker calls FPL, and the client polls for the result.
 - **Missing tables.** The PRD's data model has nowhere to store a manager's picks, bank and rank, their gameweek points (needed for settlement), or idempotency keys. `users` has no auth columns.
-- **Auth.** Our own JWT and password hashing, or a hosted provider?
-
 Answered:
 
 - **Wager lifecycle, scoring and ties.** See `docs/adr/0001-wager-rules.md`.
+- **Auth.** Our own JWTs and argon2 password hashing. See `docs/adr/0002-auth.md`.
