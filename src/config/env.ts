@@ -27,6 +27,13 @@ const envSchema = z.object({
     z.string().optional(),
   ),
   ANTHROPIC_MODEL: z.string().default('claude-haiku-5-5'),
+  // How many proxies sit in front of the API (1 on Railway, 0 locally).
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  // Only tests switch this off.
+  RATE_LIMITS_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
   // Signs the access tokens (JWTs). Changing it logs everyone out.
   JWT_SECRET: z
     .string({ error: 'is required' })

@@ -8,6 +8,8 @@ import { SquadModule } from './modules/squad/squad.module.js';
 import { AnalysisModule } from './modules/projections/analysis.module.js';
 import { WagersModule } from './modules/wagers/wagers.module.js';
 import { SocialModule } from './modules/social/social.module.js';
+import { RateLimitModule } from './rate-limit/rate-limit.module.js';
+import { RedisModule } from './redis/redis.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -20,6 +22,8 @@ import { PrismaModule } from './prisma/prisma.module.js';
     AnalysisModule,
     WagersModule,
     SocialModule,
+    RedisModule,
+    RateLimitModule,
   ],
   controllers: [AppController],
   providers: [AppService],

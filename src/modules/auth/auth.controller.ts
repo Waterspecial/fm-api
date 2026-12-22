@@ -12,6 +12,7 @@ import {
   type SignupInput,
   signupSchema,
 } from './auth.schemas.js';
+import { RateLimit } from '../../rate-limit/rate-limit.decorator.js';
 import { AuthService } from './auth.service.js';
 
 // An error response in the shared ErrorResponse shape.
@@ -24,6 +25,7 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('signup')
+  @RateLimit({ limit: 5, windowSeconds: 3600, by: 'ip' })
   @ApiBody({ schema: schemaRef(signupSchema) })
   @ApiResponse({
     status: 201,
@@ -40,6 +42,10 @@ export class AuthController {
 
   // POST defaults to 201 Created; logging in creates nothing, so 200.
   @Post('login')
+  @RateLimit(
+    { limit: 5, windowSeconds: 60, by: 'email' },
+    { limit: 20, windowSeconds: 60, by: 'ip' },
+  )
   @HttpCode(HttpStatus.OK)
   @ApiBody({ schema: schemaRef(loginSchema) })
   @ApiResponse({
@@ -56,6 +62,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @RateLimit({ limit: 30, windowSeconds: 60, by: 'ip' })
   @HttpCode(HttpStatus.OK)
   @ApiBody({ schema: schemaRef(refreshTokenSchema) })
   @ApiResponse({

@@ -8,6 +8,8 @@ The NestJS scaffold is in place. Feature modules so far: `fpl` (FPL client, snap
 
 The PRD calls the repos `fpl-api` and `fpl-mobile`. On disk they are `fm-api` (this repo: the API and the worker) and `../fm-client` (the Expo app).
 
+Every route is rate limited (`src/rate-limit`): 120 a minute by default, tighter with `@RateLimit()` on sensitive ones.
+
 ## Commands
 
 Node 24 is pinned in `.nvmrc`. Run `nvm use` first.
