@@ -28,6 +28,7 @@ jobs:
       NODE_ENV: test
       DATABASE_URL: postgresql://fm:fm@localhost:5432/fm
       REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
 
     steps:
       - uses: actions/checkout@v7

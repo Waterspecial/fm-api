@@ -21,6 +21,10 @@ const envSchema = z.object({
     .url({ error: 'must be a URL' })
     .endsWith('/', 'must end with /')
     .default('https://fantasy.premierleague.com/api/'),
+  // Signs the access tokens (JWTs). Changing it logs everyone out.
+  JWT_SECRET: z
+    .string({ error: 'is required' })
+    .min(32, 'must be at least 32 characters'),
 });
 
 export type Env = z.infer<typeof envSchema>;

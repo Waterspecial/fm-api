@@ -3,6 +3,7 @@ import { parseEnv } from './env.js';
 const valid = {
   DATABASE_URL: 'postgresql://fm:fm@localhost:5432/fm',
   REDIS_URL: 'redis://localhost:6380',
+  JWT_SECRET: 'test-secret-that-is-at-least-32-characters-long',
 };
 
 describe('parseEnv', () => {
@@ -43,5 +44,11 @@ describe('parseEnv', () => {
 
     expect(run).toThrow('PORT');
     expect(run).toThrow('REDIS_URL');
+  });
+
+  it('rejects a JWT_SECRET shorter than 32 characters', () => {
+    expect(() => parseEnv({ ...valid, JWT_SECRET: 'too-short' })).toThrow(
+      'JWT_SECRET: must be at least 32 characters',
+    );
   });
 });
