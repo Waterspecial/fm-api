@@ -41,8 +41,10 @@ model Gameweek {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  fixtures  Fixture[]
-  snapshots GameweekSnapshot[]
+  fixtures         Fixture[]
+  snapshots        GameweekSnapshot[]
+  managerGameweeks ManagerGameweek[]
+  managerPicks     ManagerPick[]
 
   @@unique([season, number])
   @@map("gameweeks")
@@ -80,6 +82,8 @@ model Player {
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
+
+  managerPicks ManagerPick[]
 
   @@index([teamId])
   @@map("players")
@@ -145,4 +149,61 @@ model GameweekSnapshot {
   @@index([source, takenAt])
   @@index([gameweekId])
   @@map("gameweek_snapshots")
+}
+
+/// An app user's FPL team. Filled by the worker. No real names or regions, ever.
+model FplManager {
+  id          Int    @id @default(autoincrement())
+  fplEntryId  Int    @unique @map("fpl_entry_id")
+  teamName    String @map("team_name")
+  totalPoints Int    @map("total_points")
+  overallRank Int?   @map("overall_rank")
+  /// In tenths, as of the last deadline. Null before the team's first deadline.
+  bank        Int?
+  /// In tenths, as FPL reports it (includes the bank).
+  value       Int?
+
+  lastSyncedAt DateTime @map("last_synced_at")
+
+  gameweeks ManagerGameweek[]
+  picks     ManagerPick[]
+
+  @@map("fpl_managers")
+}
+
+/// One manager's summary for one gameweek.
+model ManagerGameweek {
+  id            Int        @id @default(autoincrement())
+  managerId     Int        @map("manager_id")
+  manager       FplManager @relation(fields: [managerId], references: [id], onDelete: Cascade)
+  gameweekId    Int        @map("gameweek_id")
+  gameweek      Gameweek   @relation(fields: [gameweekId], references: [id])
+  /// Before transfer hits, which are in transfersCost.
+  points        Int
+  transfersCost Int        @map("transfers_cost")
+  activeChip    String?    @map("active_chip")
+  bank          Int
+  value         Int
+
+  @@unique([managerId, gameweekId])
+  @@map("manager_gameweeks")
+}
+
+/// One of the 15 players a manager picked for a gameweek.
+model ManagerPick {
+  id            Int        @id @default(autoincrement())
+  managerId     Int        @map("manager_id")
+  manager       FplManager @relation(fields: [managerId], references: [id], onDelete: Cascade)
+  gameweekId    Int        @map("gameweek_id")
+  gameweek      Gameweek   @relation(fields: [gameweekId], references: [id])
+  playerId      Int        @map("player_id")
+  player        Player     @relation(fields: [playerId], references: [id])
+  /// 1-11 start, 12-15 are the bench.
+  position      Int
+  multiplier    Int
+  isCaptain     Boolean    @map("is_captain")
+  isViceCaptain Boolean    @map("is_vice_captain")
+
+  @@unique([managerId, gameweekId, position])
+  @@map("manager_picks")
 }

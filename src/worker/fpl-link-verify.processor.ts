@@ -17,6 +17,7 @@ import {
 } from '../modules/fpl/fpl.client.js';
 import { fplEntrySchema } from '../modules/fpl/fpl.schemas.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ManagerSyncQueue } from './manager-sync.queue.js';
 
 type Result = 'verified' | LinkFailureReason | 'skipped';
 
@@ -28,6 +29,7 @@ export class FplLinkVerifyProcessor extends WorkerHost {
   constructor(
     private readonly prisma: PrismaService,
     private readonly fpl: FplClient,
+    private readonly managerQueue: ManagerSyncQueue,
   ) {
     super();
   }
@@ -79,7 +81,6 @@ export class FplLinkVerifyProcessor extends WorkerHost {
         verifiedAt: new Date(),
         failureReason: null,
       });
-      return 'verified';
     } catch (error) {
       // P2002: another account verified this entry first.
       if (
@@ -90,6 +91,16 @@ export class FplLinkVerifyProcessor extends WorkerHost {
       }
       throw error;
     }
+
+    // Load the squad now. If queueing fails, the 6-hourly sync picks it up.
+    try {
+      await this.managerQueue.add(link.fplEntryId);
+    } catch (error) {
+      this.logger.warn(
+        `Link ${linkId}: squad sync not queued: ${(error as Error).message}`,
+      );
+    }
+    return 'verified';
   }
 
   @OnWorkerEvent('failed')

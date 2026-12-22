@@ -2,6 +2,11 @@
 // scheduler can't drift apart through a typo.
 export const FPL_QUEUE = 'fpl';
 export const FPL_SYNC_JOB = 'sync';
+export const SYNC_MANAGER_JOB = 'sync-manager';
+
+export interface SyncManagerData {
+  fplEntryId: number;
+}
 
 // Added to by the API, processed by the worker (ADR 0003).
 export const FPL_LINK_QUEUE = 'fpl-link';

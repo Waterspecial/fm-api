@@ -7,6 +7,7 @@ import { PrismaModule } from '../prisma/prisma.module.js';
 import { FplLinkVerifyProcessor } from './fpl-link-verify.processor.js';
 import { FplSyncProcessor } from './fpl-sync.processor.js';
 import { FplSyncScheduler } from './fpl-sync.scheduler.js';
+import { ManagerSyncQueue } from './manager-sync.queue.js';
 import { FPL_LINK_QUEUE, FPL_QUEUE, queuePrefix } from '../common/queues.js';
 
 /**
@@ -38,6 +39,11 @@ import { FPL_LINK_QUEUE, FPL_QUEUE, queuePrefix } from '../common/queues.js';
     PrismaModule,
     FplModule,
   ],
-  providers: [FplLinkVerifyProcessor, FplSyncProcessor, FplSyncScheduler],
+  providers: [
+    FplLinkVerifyProcessor,
+    FplSyncProcessor,
+    FplSyncScheduler,
+    ManagerSyncQueue,
+  ],
 })
 export class WorkerModule {}
