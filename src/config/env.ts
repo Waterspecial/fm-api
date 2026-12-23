@@ -39,6 +39,16 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('true')
     .transform((value) => value === 'true'),
+  // Browser origins allowed to call the API, comma separated.
+  CORS_ORIGINS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    ),
   // Signs the access tokens (JWTs). Changing it logs everyone out.
   JWT_SECRET: z
     .string({ error: 'is required' })

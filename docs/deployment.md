@@ -13,6 +13,7 @@ One Docker image (`ghcr.io/waterspecial/fm-api:<commit>`) runs on Railway as two
 | `DATABASE_URL`, `REDIS_URL` | references to the Railway Postgres and Redis |
 | `JWT_SECRET` | `openssl rand -base64 48`, different per environment |
 | `CLIENT_IP_HEADER` | `x-real-ip` (API) |
+| `CORS_ORIGINS` | the web app's address (API) |
 | `ANTHROPIC_API_KEY` | optional (worker) |
 
 `REDIS_URL` must start with `redis://`. If Railway's private network fails to resolve it, add `?family=0`.
