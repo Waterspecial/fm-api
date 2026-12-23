@@ -30,7 +30,7 @@ export class BriefingController {
   })
   @ApiError(400, 'Invalid gameweek')
   @ApiError(401, 'Missing, invalid or expired access token')
-  @ApiError(404, 'No verified FPL ID, or no such gameweek')
+  @ApiError(404, 'No FPL team chosen, or no such gameweek')
   get(
     @CurrentUser() user: AuthUser,
     @Query(new ZodValidationPipe(briefingQuerySchema)) query: { gw?: number },

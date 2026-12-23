@@ -320,7 +320,7 @@
             }
           },
           "409": {
-            "description": "Already verified, or the FPL ID belongs to another account",
+            "description": "Your account already has a verified FPL ID",
             "content": {
               "application/json": {
                 "schema": {
@@ -516,7 +516,7 @@
             }
           },
           "404": {
-            "description": "No verified FPL ID",
+            "description": "No FPL team chosen",
             "content": {
               "application/json": {
                 "schema": {
@@ -591,7 +591,7 @@
             }
           },
           "404": {
-            "description": "No verified FPL ID, or no such gameweek",
+            "description": "No FPL team chosen, or no such gameweek",
             "content": {
               "application/json": {
                 "schema": {
@@ -660,6 +660,14 @@
                 "MID",
                 "FWD"
               ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
               "type": "string"
             }
           }
@@ -836,7 +844,7 @@
             }
           },
           "404": {
-            "description": "No verified squad, or no such player",
+            "description": "No squad yet, or no such player",
             "content": {
               "application/json": {
                 "schema": {
@@ -1929,6 +1937,11 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
           "rating": {
             "anyOf": [
               {
@@ -1962,6 +1975,7 @@
         },
         "required": [
           "gameweek",
+          "deadline",
           "rating",
           "captain",
           "transfers"
@@ -3019,6 +3033,12 @@
               }
             ]
           },
+          "expectedPoints": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "nextFixtures": {
             "type": "array",
             "items": {
@@ -3040,6 +3060,7 @@
           "multiplier",
           "gameweekPoints",
           "minutes",
+          "expectedPoints",
           "nextFixtures"
         ],
         "additionalProperties": false

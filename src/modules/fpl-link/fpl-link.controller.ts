@@ -35,12 +35,12 @@ export class FplLinkController {
   constructor(private readonly links: FplLinkService) {}
 
   @Post()
-  @RateLimit({ limit: 10, windowSeconds: 3600, by: 'user' })
+  @RateLimit({ limit: 30, windowSeconds: 3600, by: 'user' })
   @ApiBody({ schema: schemaRef(startLinkSchema) })
   @ApiLink(201, 'Put verifyCode in your FPL team name, then verify')
   @ApiError(400, 'Invalid input')
   @ApiError(401, 'Missing, invalid or expired access token')
-  @ApiError(409, 'Already verified, or the FPL ID belongs to another account')
+  @ApiError(409, 'Your account already has a verified FPL ID')
   start(
     @CurrentUser() user: AuthUser,
     @Body(new ZodValidationPipe(startLinkSchema)) body: StartLinkInput,

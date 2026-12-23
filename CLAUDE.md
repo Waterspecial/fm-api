@@ -97,4 +97,5 @@ Answered:
 
 - **Wager lifecycle, scoring and ties.** See `docs/adr/0001-wager-rules.md`.
 - **FPL ID verification.** The API queues a job, the worker calls FPL, and the client polls. See `docs/adr/0003-fpl-id-verification.md`.
+- **Viewing a team.** Any FPL ID, no proof; only wagers need verification. See `docs/adr/0006-viewing-without-verification.md`.
 - **Auth.** Our own JWTs and argon2 password hashing. See `docs/adr/0002-auth.md`.

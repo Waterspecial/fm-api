@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { MODEL_VERSION } from '../../projections/expected-points.js';
 import { nextFixtures } from './next-fixtures.js';
 import type { SquadResponse } from './squad.schemas.js';
 
@@ -10,8 +11,8 @@ export class SquadService {
 
   async getSquad(userId: string): Promise<SquadResponse> {
     const link = await this.prisma.fplLink.findUnique({ where: { userId } });
-    if (link?.status !== 'verified') {
-      throw new NotFoundException('You have no verified FPL ID');
+    if (!link) {
+      throw new NotFoundException('You have not chosen an FPL team');
     }
 
     const manager = await this.prisma.fplManager.findUnique({
@@ -61,7 +62,16 @@ export class SquadService {
       orderBy: { position: 'asc' },
       include: {
         player: {
-          include: { team: true, stats: { where: { gameweekId } } },
+          include: {
+            team: true,
+            stats: { where: { gameweekId } },
+            projections: {
+              where: {
+                modelVersion: MODEL_VERSION,
+                gameweek: { isNext: true, season },
+              },
+            },
+          },
         },
       },
     });
@@ -91,6 +101,7 @@ export class SquadService {
       multiplier: pick.multiplier,
       gameweekPoints: pick.player.stats[0]?.points ?? null,
       minutes: pick.player.stats[0]?.minutes ?? null,
+      expectedPoints: pick.player.projections[0]?.expectedPoints ?? null,
       nextFixtures: nextFixtures(pick.player.teamId, fixtures),
     }));
   }

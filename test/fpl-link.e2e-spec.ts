@@ -125,8 +125,9 @@ describe('FPL link (e2e)', () => {
       .send({ fplEntryId: entryId + 1 })
       .expect(409);
     await call('post', '/fpl-link/verify', owner).expect(409);
+    // Anyone may view a team, even one someone else has verified.
     await call('post', '/fpl-link', other)
       .send({ fplEntryId: entryId })
-      .expect(409);
+      .expect(201);
   });
 });

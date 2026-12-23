@@ -26,7 +26,7 @@ export class SquadController {
   })
   @ApiResponse({
     status: 404,
-    description: 'No verified FPL ID',
+    description: 'No FPL team chosen',
     schema: schemaRef(errorResponseSchema),
   })
   get(@CurrentUser() user: AuthUser): Promise<SquadResponse> {

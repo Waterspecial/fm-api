@@ -28,6 +28,9 @@ export class PlayersService {
 
   async search(query: PlayersQuery): Promise<PlayerList> {
     const players = await this.summaries({
+      webName: query.search
+        ? { contains: query.search, mode: 'insensitive' }
+        : undefined,
       position: query.position,
       price: query.maxPrice ? { lte: query.maxPrice } : undefined,
     });
@@ -68,8 +71,8 @@ export class PlayersService {
   /** What one swap would do. Nothing is saved. */
   async simulate(userId: string, input: SimulateInput): Promise<Simulation> {
     const link = await this.prisma.fplLink.findUnique({ where: { userId } });
-    if (link?.status !== 'verified') {
-      throw new NotFoundException('You have no verified FPL ID');
+    if (!link) {
+      throw new NotFoundException('You have not chosen an FPL team');
     }
     const manager = await this.prisma.fplManager.findUnique({
       where: { fplEntryId: link.fplEntryId },

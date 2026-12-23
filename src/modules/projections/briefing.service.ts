@@ -9,8 +9,8 @@ export class BriefingService {
 
   async get(userId: string, gw?: number): Promise<Briefing> {
     const link = await this.prisma.fplLink.findUnique({ where: { userId } });
-    if (link?.status !== 'verified') {
-      throw new NotFoundException('You have no verified FPL ID');
+    if (!link) {
+      throw new NotFoundException('You have not chosen an FPL team');
     }
     const gameweek = await this.prisma.gameweek.findFirst({
       where: gw === undefined ? { isNext: true } : { number: gw },
@@ -32,6 +32,7 @@ export class BriefingService {
 
     return {
       gameweek: gameweek.number,
+      deadline: gameweek.deadline.toISOString(),
       rating: find('rating'),
       captain: find('captain'),
       transfers: find('transfers'),

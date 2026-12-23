@@ -1,6 +1,7 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
+import { FplHttpError } from '../modules/fpl/fpl.client.js';
 import { FplSyncService } from '../modules/fpl/fpl-sync.service.js';
 import {
   FPL_QUEUE,
@@ -38,16 +39,24 @@ export class FplSyncProcessor extends WorkerHost {
         const counts = await this.sync.syncAll();
         await this.projections.recalculate();
         // Refresh squads against the data we just saved.
-        await this.managerQueue.addAllVerified();
+        await this.managerQueue.addAllLinked();
         return counts;
       }
       case SYNC_LIVE_JOB:
         return this.live.sync();
       case SYNC_MANAGER_JOB: {
         const { fplEntryId } = job.data as SyncManagerData;
-        const synced = await this.managers.sync(fplEntryId);
-        await this.recommendations.recalculateForEntry(fplEntryId);
-        return synced;
+        try {
+          const synced = await this.managers.sync(fplEntryId);
+          await this.recommendations.recalculateForEntry(fplEntryId);
+          return synced;
+        } catch (error) {
+          if (error instanceof FplHttpError && error.status === 404) {
+            await this.managerQueue.markMissing(fplEntryId);
+            return 'entry_not_found';
+          }
+          throw error;
+        }
       }
       default:
         throw new Error(`Unknown job "${job.name}" on the ${FPL_QUEUE} queue`);

@@ -27,6 +27,8 @@ const pick = z
     // Null until the gameweek's matches have been synced.
     gameweekPoints: z.int().nullable(),
     minutes: z.int().nullable(),
+    // For the next gameweek; null until calculated.
+    expectedPoints: z.number().nullable(),
     nextFixtures: z.array(fixture),
   })
   .register(apiSchemas, { id: 'SquadPick' });

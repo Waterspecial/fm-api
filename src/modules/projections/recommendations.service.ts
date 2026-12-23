@@ -23,7 +23,7 @@ export class RecommendationsService {
 
   async recalculateForEntry(fplEntryId: number): Promise<{ users: number }> {
     const links = await this.prisma.fplLink.findMany({
-      where: { fplEntryId, status: 'verified' },
+      where: { fplEntryId },
     });
     const next = await this.prisma.gameweek.findFirst({
       where: { isNext: true },

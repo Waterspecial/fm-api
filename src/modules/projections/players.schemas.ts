@@ -4,6 +4,8 @@ import { apiSchemas } from '../../common/openapi.js';
 const id = z.coerce.number().int().positive().max(2_147_483_647);
 
 export const playersQuerySchema = z.object({
+  /** Part of the player's name. */
+  search: z.string().trim().max(40).optional(),
   position: z.enum(['GKP', 'DEF', 'MID', 'FWD']).optional(),
   /** In tenths: 75 means £7.5m. */
   maxPrice: z.coerce.number().int().positive().optional(),

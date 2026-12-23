@@ -45,6 +45,7 @@ export class PlayersController {
   constructor(private readonly players: PlayersService) {}
 
   @Get('players')
+  @ApiQuery({ name: 'search', required: false, type: String })
   @ApiQuery({
     name: 'position',
     required: false,
@@ -92,7 +93,7 @@ export class PlayersController {
   })
   @ApiError(400, 'Invalid input, or a transfer that breaks the rules')
   @ApiError(401, 'Missing, invalid or expired access token')
-  @ApiError(404, 'No verified squad, or no such player')
+  @ApiError(404, 'No squad yet, or no such player')
   simulate(
     @CurrentUser() user: AuthUser,
     @Body(new ZodValidationPipe(simulateSchema)) body: SimulateInput,

@@ -60,6 +60,7 @@ export const transfersSchema = z
 export const briefingSchema = z
   .object({
     gameweek: z.int(),
+    deadline: z.iso.datetime(),
     // Each is null until the worker has calculated it.
     rating: ratingSchema.nullable(),
     captain: captainSchema.nullable(),

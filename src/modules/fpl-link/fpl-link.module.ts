@@ -2,6 +2,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import {
   FPL_LINK_QUEUE,
+  FPL_QUEUE,
   queuePrefix,
   VERIFY_LINK_ATTEMPTS,
 } from '../../common/queues.js';
@@ -36,6 +37,8 @@ import { FplLinkService } from './fpl-link.service.js';
         removeOnFail: true,
       },
     }),
+    // To ask the worker for a squad.
+    BullModule.registerQueue({ name: FPL_QUEUE }),
   ],
   controllers: [FplLinkController],
   providers: [FplLinkService],

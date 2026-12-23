@@ -1,4 +1,5 @@
 import type { Job } from 'bullmq';
+import { FplHttpError } from '../modules/fpl/fpl.client.js';
 import type { FplSyncService } from '../modules/fpl/fpl-sync.service.js';
 import type { ManagerSyncService } from '../modules/fpl/manager-sync.service.js';
 import type { LiveSyncService } from '../modules/fpl/live-sync.service.js';
@@ -22,17 +23,19 @@ describe('FplSyncProcessor', () => {
   let syncAll: ReturnType<typeof vi.fn>;
   let processor: FplSyncProcessor;
   let syncManager: ReturnType<typeof vi.fn>;
-  let addAllVerified: ReturnType<typeof vi.fn>;
+  let addAllLinked: ReturnType<typeof vi.fn>;
+  let markMissing: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     // A fake sync service: never calls FPL or the database.
     syncAll = vi.fn().mockResolvedValue(counts);
     syncManager = vi.fn();
-    addAllVerified = vi.fn();
+    addAllLinked = vi.fn();
+    markMissing = vi.fn();
     processor = new FplSyncProcessor(
       { syncAll } as unknown as FplSyncService,
       { sync: syncManager } as unknown as ManagerSyncService,
-      { addAllVerified } as unknown as ManagerSyncQueue,
+      { addAllLinked, markMissing } as unknown as ManagerSyncQueue,
       {} as LiveSyncService,
       { recalculate: vi.fn() } as unknown as ProjectionsService,
       { recalculateForEntry: vi.fn() } as unknown as RecommendationsService,
@@ -42,7 +45,7 @@ describe('FplSyncProcessor', () => {
   it('runs syncAll once for a sync job and returns its counts', async () => {
     await expect(processor.process(job('sync'))).resolves.toEqual(counts);
     expect(syncAll).toHaveBeenCalledTimes(1);
-    expect(addAllVerified).toHaveBeenCalledTimes(1);
+    expect(addAllLinked).toHaveBeenCalledTimes(1);
   });
 
   it('syncs one manager for a sync-manager job', async () => {
@@ -53,6 +56,18 @@ describe('FplSyncProcessor', () => {
 
     expect(syncManager).toHaveBeenCalledWith(42);
     expect(syncAll).not.toHaveBeenCalled();
+  });
+
+  it('marks a team FPL does not have, without retrying', async () => {
+    syncManager.mockRejectedValue(new FplHttpError('url', 404));
+
+    await expect(
+      processor.process({
+        name: 'sync-manager',
+        data: { fplEntryId: 42 },
+      } as Job),
+    ).resolves.toBe('entry_not_found');
+    expect(markMissing).toHaveBeenCalledWith(42);
   });
 
   it('rejects an unknown job without syncing', async () => {
